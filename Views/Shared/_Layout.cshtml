@@ -1,0 +1,181 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Laptop Store Header</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/Content/layoutofTrangChu.css">
+</head>
+<body>
+    <!-- Start Header -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand logo-box d-flex align-items-center" href="#">
+                <img src="~/Content/Icons/ICON_laptop.png" alt="Logo" class="me-2">
+                <span class="fw-bold text-brand">LAPTOP STORE</span>
+            </a>
+
+            <!-- Toggle button for mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navbar content -->
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <!-- Navigation links -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#">Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#">Liên hệ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="#">Giới thiệu</a>
+                    </li>
+                </ul>
+
+                <!-- Search bar -->
+                <form class="search-wrapper d-flex align-items-center mx-auto" role="search">
+                    <input class="form-control border-0 flex-grow-1" type="search" placeholder="Tìm kiếm..." aria-label="Search">
+                    <button class="btn btn-light px-3" type="submit">
+                        <img src="~/Content/Icons/ICON_search.png" alt="Search Icon" class="nav-icon">
+                    </button>
+                </form>
+
+                <!-- Icons -->
+                <div class="d-flex align-items-center gap-5 me-4">
+                    <a href="#" class="icon-hover"><img src="~/Content/Icons/ICON_product.png" alt="Package Icon" class="nav-icon-white"></a>
+                    <a href="#" class="icon-hover"><img src="~/Content/Icons/ICON_cart.png" alt="Cart Icon" class="nav-icon-white"></a>
+                    <a href="#" class="icon-hover"><img src="~/Content/Icons/ICON_user.png" alt="User Icon" class="nav-icon-white"></a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+    <!-- End Header -->
+    <!-- Start Body -->
+    <div class="container-fluid my-5">
+        <div class="row">
+            <!-- Menu bên trái -->
+            <div class="col-md-3 ps-5">
+                <!-- Danh mục sản phẩm -->
+                <div class="menu-box mb-4">
+                    <h5 class="fw-bold mb-3">Danh mục sản phẩm</h5>
+                    <ul class="list-unstyled">
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_laptopchung.png" alt="" class="menu-icon me-2">Tất cả sản phẩm
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_gaming.png" alt="" class="menu-icon me-2">Gaming
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_office.png" alt="" class="menu-icon me-2">Văn phòng
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_student.png" alt="" class="menu-icon me-2">Sinh viên
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_design.png" alt="" class="menu-icon me-2">Thiết kế đồ họa
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="menu-link">
+                                <img src="~/Content/Icons/ICON_vip.png" alt="" class="menu-icon me-2">Cao cấp
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Thương hiệu -->
+                <div class="menu-box">
+                    <h5 class="fw-bold mb-3">Thương hiệu</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="menu-link">Mac</a></li>
+                        <li><a href="#" class="menu-link">ASUS</a></li>
+                        <li><a href="#" class="menu-link">Lenovo</a></li>
+                        <li><a href="#" class="menu-link">Dell</a></li>
+                        <li><a href="#" class="menu-link">HP</a></li>
+                        <li><a href="#" class="menu-link">LG</a></li>
+                        <li><a href="#" class="menu-link">Gigabyte</a></li>
+                        <li><a href="#" class="menu-link">Samsung</a></li>
+                    </ul>
+                </div>
+
+                <!-- Lọc theo giá -->
+                <div class="menu-box ">
+                    <h5 class="fw-bold mb-3">Lọc theo giá</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="menu-link">Tất cả mức giá</a></li>
+                        <li><a href="#" class="menu-link">Dưới 10 triệu</a></li>
+                        <li><a href="#" class="menu-link">10 - 20 triệu</a></li>
+                        <li><a href="#" class="menu-link">20 - 30 triệu</a></li>
+                        <li><a href="#" class="menu-link">30 - 40 triệu</a></li>
+                        <li><a href="#" class="menu-link">Trên 40 triệu</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Không gian trống cho danh sách sản phẩm -->
+            <div class="col-md-9">
+                @RenderBody()
+                <!-- Bạn sẽ thêm danh sách sản phẩm ở đây -->
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- End Body -->
+    <!-- Start Footer -->
+    <footer class="footer-custom text-white mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Cửa hàng -->
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">CỬA HÀNG</h5>
+                    <p>Đ-XX-Ở Đường ABC, Quận ABC Tên, TP ABC Ươi</p>
+                </div>
+
+                <!-- Liên hệ -->
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">LIÊN HỆ</h5>
+                    <p>Điện thoại: 0123 456 789</p>
+                    <p>Email: email@gmail.com</p>
+                </div>
+
+                <!-- Chính sách -->
+                <div class="col-md-4 mb-3">
+                    <h5 class="fw-bold">CHÍNH SÁCH</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="footer-link">Chính sách bảo hành</a></li>
+                        <li><a href="#" class="footer-link">Chính sách đổi trả</a></li>
+                        <li><a href="#" class="footer-link">Chính sách vận chuyển</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="border-light">
+
+            <div class="text-center">
+                <small>© 2024 Laptop Store. All rights reserved.</small>
+            </div>
+        </div>
+    </footer>
+    <!-- End Footer -->
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
