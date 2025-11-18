@@ -321,6 +321,8 @@
     <Content Include="Content\Icons\ICON_vip.png" />
     <Content Include="Content\Icons\ICON_visible.png" />
     <Content Include="Content\layoutofTrangChu.css" />
+    <Content Include="Content\TrangChu.css" />
+    <Content Include="Content\TrangChu.js" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -370,6 +372,9 @@
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Home\TrangChu.cshtml" />
+    <Content Include="Views\Shared\_DanhMuc.cshtml" />
+    <Content Include="Views\Shared\_ThuongHieu.cshtml" />
+    <Content Include="Views\Shared\_ProductCardPartial.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

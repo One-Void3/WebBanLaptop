@@ -1,0 +1,16 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblDanhMuc>
+    <ul class="list-unstyled">
+        <li>
+            <a href="@Url.Action("TrangChu", "Home")" class="menu-link">
+                <img src="~/Content/Icons/ICON_laptopchung.png" class="menu-icon me-2">Tất cả sản phẩm
+            </a>
+        </li>
+        @foreach (var item in Model)
+        {
+            <li>
+                <a href="@Url.Action("TimTheoDanhMuc", "Home", new { id = item.MaDM })" class="menu-link">
+                    <img src="~/Content/Icons/ICON_gaming.png" class="menu-icon me-2">@item.TenDM
+                </a>
+            </li>
+        }
+    </ul>
