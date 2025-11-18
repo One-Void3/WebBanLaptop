@@ -1,4 +1,4 @@
-﻿// T4 code generation is enabled for model 'C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\QL_Laptop.edmx'. 
+﻿// T4 code generation is enabled for model 'C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\QL_Laptop1.edmx'. 
 // To enable legacy code generation, change the value of the 'Code Generation Strategy' designer
 // property to 'Legacy ObjectContext'. This property is available in the Properties Window when the model
 // is open in the designer.

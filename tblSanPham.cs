@@ -20,7 +20,7 @@ namespace Web_Ban_Laptop
             this.tblChiTietDHs = new HashSet<tblChiTietDH>();
             this.tblDanhGias = new HashSet<tblDanhGia>();
             this.tblHinAnhs = new HashSet<tblHinAnh>();
-            this.tblDanhMucs = new HashSet<tblDanhMuc>();
+            this.tblSanPham_DanhMuc = new HashSet<tblSanPham_DanhMuc>();
         }
     
         public int IDSP { get; set; }
@@ -50,8 +50,8 @@ namespace Web_Ban_Laptop
         public virtual ICollection<tblDanhGia> tblDanhGias { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblHinAnh> tblHinAnhs { get; set; }
-        public virtual tblThuongHieu tblThuongHieu { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<tblDanhMuc> tblDanhMucs { get; set; }
+        public virtual ICollection<tblSanPham_DanhMuc> tblSanPham_DanhMuc { get; set; }
+        public virtual tblThuongHieu tblThuongHieu { get; set; }
     }
 }

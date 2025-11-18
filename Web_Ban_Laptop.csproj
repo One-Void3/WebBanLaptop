@@ -134,50 +134,53 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="QL_Laptop.Context.cs">
+    <Compile Include="QL_Laptop1.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop.Context.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.Context.tt</DependentUpon>
     </Compile>
-    <Compile Include="QL_Laptop.cs">
+    <Compile Include="QL_Laptop1.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
-    <Compile Include="QL_Laptop.Designer.cs">
+    <Compile Include="QL_Laptop1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop.edmx</DependentUpon>
+      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
     </Compile>
     <Compile Include="tblChiTietDH.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhGia.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhMuc.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDonHang.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblHinAnh.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblLienHe.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblNguoiDung.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblSanPham.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tblSanPham_DanhMuc.cs">
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThanhToan.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThuongHieu.cs">
-      <DependentUpon>QL_Laptop.tt</DependentUpon>
+      <DependentUpon>QL_Laptop1.tt</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
@@ -321,15 +324,15 @@
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
-    <Content Include="QL_Laptop.Context.tt">
+    <Content Include="QL_Laptop1.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QL_Laptop.edmx</DependentUpon>
-      <LastGenOutput>QL_Laptop.Context.cs</LastGenOutput>
+      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
+      <LastGenOutput>QL_Laptop1.Context.cs</LastGenOutput>
     </Content>
-    <Content Include="QL_Laptop.tt">
+    <Content Include="QL_Laptop1.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QL_Laptop.edmx</DependentUpon>
-      <LastGenOutput>QL_Laptop.cs</LastGenOutput>
+      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
+      <LastGenOutput>QL_Laptop1.cs</LastGenOutput>
     </Content>
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
@@ -337,12 +340,12 @@
     <Content Include="Scripts\bootstrap.esm.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
-    <EntityDeploy Include="QL_Laptop.edmx">
+    <EntityDeploy Include="QL_Laptop1.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>QL_Laptop.Designer.cs</LastGenOutput>
+      <LastGenOutput>QL_Laptop1.Designer.cs</LastGenOutput>
     </EntityDeploy>
-    <Content Include="QL_Laptop.edmx.diagram">
-      <DependentUpon>QL_Laptop.edmx</DependentUpon>
+    <Content Include="QL_Laptop1.edmx.diagram">
+      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
     </Content>
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />

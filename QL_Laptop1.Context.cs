@@ -13,10 +13,10 @@ namespace Web_Ban_Laptop
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class QL_LapTopEntities : DbContext
+    public partial class QL_LapTopEntities1 : DbContext
     {
-        public QL_LapTopEntities()
-            : base("name=QL_LapTopEntities")
+        public QL_LapTopEntities1()
+            : base("name=QL_LapTopEntities1")
         {
         }
     
@@ -33,6 +33,7 @@ namespace Web_Ban_Laptop
         public virtual DbSet<tblLienHe> tblLienHes { get; set; }
         public virtual DbSet<tblNguoiDung> tblNguoiDungs { get; set; }
         public virtual DbSet<tblSanPham> tblSanPhams { get; set; }
+        public virtual DbSet<tblSanPham_DanhMuc> tblSanPham_DanhMuc { get; set; }
         public virtual DbSet<tblThanhToan> tblThanhToans { get; set; }
         public virtual DbSet<tblThuongHieu> tblThuongHieux { get; set; }
     }
