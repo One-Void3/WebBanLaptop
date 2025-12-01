@@ -109,9 +109,9 @@
         </EntityType>
         <EntityType Name="tblSanPham_DanhMuc">
           <Key>
-            <PropertyRef Name="IDSP" />
-            <PropertyRef Name="MaDM" />
+            <PropertyRef Name="IDSPDM" />
           </Key>
+          <Property Name="IDSPDM" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="IDSP" Type="int" Nullable="false" />
           <Property Name="MaDM" Type="int" Nullable="false" />
         </EntityType>
@@ -362,7 +362,7 @@
           <Property Name="MaDM" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="TenDM" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
           <Property Name="MoTa" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="tblSanPhams" Relationship="Self.tblSanPham_DanhMuc" FromRole="tblDanhMuc" ToRole="tblSanPham" />
+          <NavigationProperty Name="tblSanPham_DanhMuc" Relationship="Self.FK_SPD_DanhMuc" FromRole="tblDanhMuc" ToRole="tblSanPham_DanhMuc" />
         </EntityType>
         <EntityType Name="tblDonHang">
           <Key>
@@ -446,8 +446,18 @@
           <NavigationProperty Name="tblChiTietDHs" Relationship="Self.FK_tblChiTietDH_tblSanPham" FromRole="tblSanPham" ToRole="tblChiTietDH" />
           <NavigationProperty Name="tblDanhGias" Relationship="Self.FK_tblDanhGia_tblSanPham" FromRole="tblSanPham" ToRole="tblDanhGia" />
           <NavigationProperty Name="tblHinAnhs" Relationship="Self.FK_tblHinAnh_tblSanPham" FromRole="tblSanPham" ToRole="tblHinAnh" />
+          <NavigationProperty Name="tblSanPham_DanhMuc" Relationship="Self.FK_SPD_SanPham" FromRole="tblSanPham" ToRole="tblSanPham_DanhMuc" />
           <NavigationProperty Name="tblThuongHieu" Relationship="Self.FK_tblSanPham_tblThuongHieu" FromRole="tblSanPham" ToRole="tblThuongHieu" />
-          <NavigationProperty Name="tblDanhMucs" Relationship="Self.tblSanPham_DanhMuc" FromRole="tblSanPham" ToRole="tblDanhMuc" />
+        </EntityType>
+        <EntityType Name="tblSanPham_DanhMuc">
+          <Key>
+            <PropertyRef Name="IDSPDM" />
+          </Key>
+          <Property Name="IDSPDM" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="IDSP" Type="Int32" Nullable="false" />
+          <Property Name="MaDM" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="tblDanhMuc" Relationship="Self.FK_SPD_DanhMuc" FromRole="tblSanPham_DanhMuc" ToRole="tblDanhMuc" />
+          <NavigationProperty Name="tblSanPham" Relationship="Self.FK_SPD_SanPham" FromRole="tblSanPham_DanhMuc" ToRole="tblSanPham" />
         </EntityType>
         <EntityType Name="tblThanhToan">
           <Key>
@@ -519,6 +529,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_SPD_DanhMuc">
+          <End Role="tblDanhMuc" Type="Self.tblDanhMuc" Multiplicity="1" />
+          <End Role="tblSanPham_DanhMuc" Type="Self.tblSanPham_DanhMuc" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblDanhMuc">
+              <PropertyRef Name="MaDM" />
+            </Principal>
+            <Dependent Role="tblSanPham_DanhMuc">
+              <PropertyRef Name="MaDM" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_tblDonHang_tblNguoiDung">
           <End Role="tblNguoiDung" Type="Self.tblNguoiDung" Multiplicity="0..1" />
           <End Role="tblDonHang" Type="Self.tblDonHang" Multiplicity="*" />
@@ -567,6 +589,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_SPD_SanPham">
+          <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="1" />
+          <End Role="tblSanPham_DanhMuc" Type="Self.tblSanPham_DanhMuc" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tblSanPham">
+              <PropertyRef Name="IDSP" />
+            </Principal>
+            <Dependent Role="tblSanPham_DanhMuc">
+              <PropertyRef Name="IDSP" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_tblSanPham_tblThuongHieu">
           <End Role="tblThuongHieu" Type="Self.tblThuongHieu" Multiplicity="0..1" />
           <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="*" />
@@ -579,11 +613,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="tblSanPham_DanhMuc">
-          <End Role="tblDanhMuc" Type="Self.tblDanhMuc" Multiplicity="*" />
-          <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="*" />
-        </Association>
-        <EntityContainer Name="QL_LapTopEntities" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="QL_LapTopEntities1" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="tblChiTietDHs" EntityType="Self.tblChiTietDH" />
           <EntitySet Name="tblDanhGias" EntityType="Self.tblDanhGia" />
           <EntitySet Name="tblDanhMucs" EntityType="Self.tblDanhMuc" />
@@ -592,6 +622,7 @@
           <EntitySet Name="tblLienHes" EntityType="Self.tblLienHe" />
           <EntitySet Name="tblNguoiDungs" EntityType="Self.tblNguoiDung" />
           <EntitySet Name="tblSanPhams" EntityType="Self.tblSanPham" />
+          <EntitySet Name="tblSanPham_DanhMuc" EntityType="Self.tblSanPham_DanhMuc" />
           <EntitySet Name="tblThanhToans" EntityType="Self.tblThanhToan" />
           <EntitySet Name="tblThuongHieux" EntityType="Self.tblThuongHieu" />
           <AssociationSet Name="FK_tblChiTietDH_tblDonHang" Association="Self.FK_tblChiTietDH_tblDonHang">
@@ -610,6 +641,10 @@
             <End Role="tblSanPham" EntitySet="tblSanPhams" />
             <End Role="tblDanhGia" EntitySet="tblDanhGias" />
           </AssociationSet>
+          <AssociationSet Name="FK_SPD_DanhMuc" Association="Self.FK_SPD_DanhMuc">
+            <End Role="tblDanhMuc" EntitySet="tblDanhMucs" />
+            <End Role="tblSanPham_DanhMuc" EntitySet="tblSanPham_DanhMuc" />
+          </AssociationSet>
           <AssociationSet Name="FK_tblDonHang_tblNguoiDung" Association="Self.FK_tblDonHang_tblNguoiDung">
             <End Role="tblNguoiDung" EntitySet="tblNguoiDungs" />
             <End Role="tblDonHang" EntitySet="tblDonHangs" />
@@ -626,12 +661,12 @@
             <End Role="tblNguoiDung" EntitySet="tblNguoiDungs" />
             <End Role="tblLienHe" EntitySet="tblLienHes" />
           </AssociationSet>
+          <AssociationSet Name="FK_SPD_SanPham" Association="Self.FK_SPD_SanPham">
+            <End Role="tblSanPham" EntitySet="tblSanPhams" />
+            <End Role="tblSanPham_DanhMuc" EntitySet="tblSanPham_DanhMuc" />
+          </AssociationSet>
           <AssociationSet Name="FK_tblSanPham_tblThuongHieu" Association="Self.FK_tblSanPham_tblThuongHieu">
             <End Role="tblThuongHieu" EntitySet="tblThuongHieux" />
-            <End Role="tblSanPham" EntitySet="tblSanPhams" />
-          </AssociationSet>
-          <AssociationSet Name="tblSanPham_DanhMuc" Association="Self.tblSanPham_DanhMuc">
-            <End Role="tblDanhMuc" EntitySet="tblDanhMucs" />
             <End Role="tblSanPham" EntitySet="tblSanPhams" />
           </AssociationSet>
         </EntityContainer>
@@ -640,7 +675,7 @@
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="QL_LapTopModelStoreContainer" CdmEntityContainer="QL_LapTopEntities">
+        <EntityContainerMapping StorageEntityContainer="QL_LapTopModelStoreContainer" CdmEntityContainer="QL_LapTopEntities1">
           <EntitySetMapping Name="tblChiTietDHs">
             <EntityTypeMapping TypeName="QL_LapTopModel.tblChiTietDH">
               <MappingFragment StoreEntitySet="tblChiTietDH">
@@ -751,6 +786,15 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="tblSanPham_DanhMuc">
+            <EntityTypeMapping TypeName="QL_LapTopModel.tblSanPham_DanhMuc">
+              <MappingFragment StoreEntitySet="tblSanPham_DanhMuc">
+                <ScalarProperty Name="IDSPDM" ColumnName="IDSPDM" />
+                <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+                <ScalarProperty Name="MaDM" ColumnName="MaDM" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
           <EntitySetMapping Name="tblThanhToans">
             <EntityTypeMapping TypeName="QL_LapTopModel.tblThanhToan">
               <MappingFragment StoreEntitySet="tblThanhToan">
@@ -773,14 +817,6 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <AssociationSetMapping Name="tblSanPham_DanhMuc" TypeName="QL_LapTopModel.tblSanPham_DanhMuc" StoreEntitySet="tblSanPham_DanhMuc">
-            <EndProperty Name="tblDanhMuc">
-              <ScalarProperty Name="MaDM" ColumnName="MaDM" />
-            </EndProperty>
-            <EndProperty Name="tblSanPham">
-              <ScalarProperty Name="IDSP" ColumnName="IDSP" />
-            </EndProperty>
-          </AssociationSetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>

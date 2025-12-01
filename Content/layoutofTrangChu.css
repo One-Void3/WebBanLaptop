@@ -20,9 +20,14 @@
 }
 
 /* Navbar */
+
 .navbar-custom {
     background-color: #037a66;
+    position: sticky;
+    top: 0;
+    z-index: 1000; /* đảm bảo nằm trên các phần khác */
 }
+
 
 .navbar-brand img {
     height: 40px;
@@ -39,6 +44,8 @@
     height: 24px;
     filter: brightness(0) invert(1); /* Biến đen thành trắng */
 }
+
+
 
 /* Search bar */
 /* Khung search */

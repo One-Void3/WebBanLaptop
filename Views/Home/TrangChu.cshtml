@@ -1,7 +1,90 @@
-﻿
+﻿@using Web_Ban_Laptop
+@model List<tblSanPham>
 @{
-    ViewBag.Title = "TrangChu";
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Kiểm tra xem đang ở chế độ Tìm kiếm hay Trang chủ
+    bool isSearchMode = Model != null;
 }
 
-<h2>TrangChu</h2>
+<link href="@Url.Content("~/Content/TrangChu.css")" rel="stylesheet" />
 
+@if (isSearchMode)
+{
+    // ================== GIAO DIỆN KẾT QUẢ TÌM KIẾM (GRID) ==================
+    <div class="mb-5">
+        <div class="border-bottom pb-2 mb-3">
+            <h4 class="fw-bold text-uppercase text-primary m-0">KẾT QUẢ TÌM KIẾM</h4>
+            <span class="text-muted small">(@Model.Count sản phẩm)</span>
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-3 g-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col">
+                        @Html.Partial("_ProductCardPartial", item)
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning text-center">Không tìm thấy sản phẩm nào.</div>
+        }
+    </div>
+}
+else
+{
+    // ================== GIAO DIỆN TRANG CHỦ (SLIDE NGANG) ==================
+
+    // Helper để vẽ từng mục (tránh lặp code)
+    @helper RenderSection(string title, string listId, IEnumerable<dynamic> products)
+    {
+        if (products != null && products.Any())
+        {
+            <div class="mb-5 product-section">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h5 class="fw-bold text-dark m-0">@title</h5>
+                    <div class="d-flex gap-1">
+                        <button class="btn-nav-custom" onclick="scrollList('@listId', -260)">
+                            <i class="bi bi-chevron-left">&lt;</i>
+                        </button>
+                        <button class="btn-nav-custom" onclick="scrollList('@listId', 260)">
+                            <i class="bi bi-chevron-right">&gt;</i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="scroll-container">
+                    <div class="scrolling-wrapper" id="@listId">
+                        @foreach (var item in products)
+                        {
+                            <div class="card-item">
+                                @Html.Partial("_ProductCardPartial", (tblSanPham)item)
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    // Gọi hiển thị 3 mục từ ViewBag
+    @RenderSection("Sản phẩm nổi bật", "list-noibat", ViewBag.SanPhamNoiBat as IEnumerable<dynamic>)
+    @RenderSection("Sản phẩm mới", "list-moi", ViewBag.SanPhamMoi as IEnumerable<dynamic>)
+    @RenderSection("Giá tốt", "list-giamgia", ViewBag.SanPhamGiamGia as IEnumerable<dynamic>)
+}
+
+@section Scripts {
+    <script>
+        function scrollList(elementId, scrollAmount) {
+            const container = document.getElementById(elementId);
+            if (container) {
+                container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+        }
+    </script>
+}

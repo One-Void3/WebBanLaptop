@@ -1,0 +1,12 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblThuongHieu>
+
+    <ul class="list-unstyled">
+        @foreach (var item in Model)
+        {
+            <li>
+                <a href="@Url.Action("TimTheoThuongHieu", "Home", new { id = item.MaTH })" class="menu-link">
+                    @item.TenTH
+                </a>
+            </li>
+        }
+    </ul>
