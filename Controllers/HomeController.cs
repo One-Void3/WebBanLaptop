@@ -6,6 +6,7 @@ using System.Web.Mvc;
 
 namespace Web_Ban_Laptop.Controllers
 {
+    // HomeController sinh ra để làm giao diện cho Khách hàng
     public class HomeController : Controller
     {
         QL_LapTopEntities1 db = new QL_LapTopEntities1();
@@ -13,6 +14,8 @@ namespace Web_Ban_Laptop.Controllers
         // =================== TRANG CHỦ ===================
         public ActionResult TrangChu()
         {
+            //if (Session["VaiTro"]?.ToString() != "KhachHang")
+            //    return RedirectToAction("Login", "Account");
             // ===================== SẢN PHẨM NỔI BẬT =====================
             var noiBat =
                 (from dg in db.tblDanhGias
