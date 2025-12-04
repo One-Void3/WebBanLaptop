@@ -88,18 +88,79 @@ namespace Web_Ban_Laptop.Controllers
         public ActionResult TimTheoTuKhoa(string keyword)
         {
             var list = db.tblSanPhams
-                         .Where(x => x.TenSP.Contains(keyword))
+                         .Where(x => x.TenSP.ToLower().Contains(keyword.ToLower()))
                          .ToList();
 
+            return View("TrangChu", list);
+        }
+
+
+        // =================== TÌM THEO giá ===================
+
+        public ActionResult TimTheoGia(string price)
+        {
+            decimal min = 0, max = 0;
+            List<tblSanPham> list = db.tblSanPhams.ToList();
+            switch (price)
+            {
+                case "0": // Dưới 10 triệu
+                    min = 0; max = 10000000;
+                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
+                    break;
+                case "1": // 10–20 triệu
+                    min = 10000000; max = 20000000;
+                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
+                    break;
+                case "2": // Trên 20 triệu
+                    min = 20000000;max=30000000;
+                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
+                    break;
+                case "3":
+                    min = 30000000;max=40000000;
+                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
+                    break;
+                case "4":
+                    min = 40000000;
+                    list = list.Where(x => x.Gia >= min ).ToList();
+                    break;
+                case "all":
+                    list = db.tblSanPhams.ToList();
+                    break;
+            }
             return View("TrangChu", list);
         }
 
         // =================== TÌM KIẾM NÂNG CAO ===================
         public ActionResult TimKiemNangCao(FormCollection collect)
         {
-            string price = collect["price"];
-            int danhMuc = Convert.ToInt32(collect["DanhMuc"]);
-            int thuongHieu = Convert.ToInt32(collect["ThuongHieu"]);
+            string price = "all";
+            int danhMuc = -1;
+            int thuongHieu = -1;
+            string sort = "";
+          
+            if (!string.IsNullOrEmpty(collect["price"]))
+            {
+                price = collect["price"];
+            }
+
+            if (!string.IsNullOrEmpty(collect["DanhMuc"]))
+            {
+                danhMuc = Convert.ToInt32(collect["DanhMuc"]);
+            }
+            
+
+            if (!string.IsNullOrEmpty(collect["ThuongHieu"]))
+            {
+                thuongHieu = Convert.ToInt32(collect["ThuongHieu"]);
+            }
+            if (!string.IsNullOrEmpty(collect["sort"]))
+            {
+                sort = collect["sort"];
+            }
+
+            //string price = collect["price"];
+            //int danhMuc = Convert.ToInt32(collect["DanhMuc"]);
+            //int thuongHieu = Convert.ToInt32(collect["ThuongHieu"]);
 
             List<tblSanPham> list = db.tblSanPhams.ToList();
 
@@ -121,10 +182,21 @@ namespace Web_Ban_Laptop.Controllers
                     min = 20000000;
                     list = list.Where(x => x.Gia >= min).ToList();
                     break;
+                case "3":
+                    min = 30000000; max = 40000000;
+                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
+                    break;
+                case "4":
+                    min = 40000000;
+                    list = list.Where(x => x.Gia >= min).ToList();
+                    break;
+                case "all":
+                    list = db.tblSanPhams.ToList();
+                    break;
             }
 
             // Lọc theo danh mục (nhiều-nhiều)
-            if (danhMuc > 0)
+            if (danhMuc != -1 && danhMuc > 0)
             {
                 list = list
                     .Where(sp => sp.tblSanPham_DanhMuc
@@ -133,10 +205,21 @@ namespace Web_Ban_Laptop.Controllers
             }
 
             // Lọc theo thương hiệu
-            if (thuongHieu > 0)
+            if (thuongHieu !=-1 && thuongHieu> 0)
             {
                 list = list.Where(x => x.MaTH == thuongHieu).ToList();
             }
+
+            if (sort == "asc")
+            {
+                list = list.OrderBy(x => x.Gia).ToList();
+            }
+            else if (sort == "desc")
+            {
+                list = list.OrderByDescending(x => x.Gia).ToList();
+            }
+
+
 
             return View("TrangChu", list);
         }

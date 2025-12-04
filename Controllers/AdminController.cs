@@ -19,6 +19,11 @@ namespace Web_Ban_Laptop.Controllers
             var users = db.tblNguoiDungs.ToList();
             return View(users);
         }
+        public ActionResult TimNguoiDungTheoTen(string Ten)
+        {
+            var users = db.tblNguoiDungs.Where(u=>u.HoTen.ToLower().Contains(Ten.ToLower())).ToList();
+            return View("TrangChu",users);
+        }
 
        
     }

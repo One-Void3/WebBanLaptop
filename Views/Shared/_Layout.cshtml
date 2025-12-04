@@ -42,12 +42,19 @@
                 </ul>
 
                 <!-- Search bar -->
-                <form class="search-wrapper d-flex align-items-center mx-auto" role="search">
-                    <input class="form-control border-0 flex-grow-1" type="search" placeholder="Tìm kiếm..." aria-label="Search">
+                @using (Html.BeginForm("TimTheoTuKhoa", "Home", FormMethod.Post, new { @class = "search-wrapper d-flex align-items-center mx-auto", role = "search" }))
+                {
+                    <input class="form-control border-0 flex-grow-1" name="keyword" type="search" placeholder="Tìm kiếm..." aria-label="Search">
                     <button class="btn btn-light px-3" type="submit">
                         <img src="~/Content/Icons/ICON_search.png" alt="Search Icon" class="nav-icon">
                     </button>
-                </form>
+                }   )
+                @*<form method="post" href="@Url.Action("TimTheoTuKhoa", "Home")" class="search-wrapper d-flex align-items-center mx-auto" role="search">
+                    <input class="form-control border-0 flex-grow-1" name="keyword" type="search" placeholder="Tìm kiếm..." aria-label="Search">
+                    <button class="btn btn-light px-3" type="submit">
+                        <img src="~/Content/Icons/ICON_search.png" alt="Search Icon" class="nav-icon">
+                    </button>
+                </form>*@
 
                 <!-- Icons -->
                 <div class="d-flex align-items-center gap-5 me-4">
@@ -70,67 +77,69 @@
                     <h5 class="fw-bold mb-3">Danh mục sản phẩm</h5>
                     @Html.Action("_DanhMuc", "Home")
                     @*<ul class="list-unstyled">
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_laptopchung.png" alt="" class="menu-icon me-2">Tất cả sản phẩm
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_gaming.png" alt="" class="menu-icon me-2">Gaming
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_office.png" alt="" class="menu-icon me-2">Văn phòng
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_student.png" alt="" class="menu-icon me-2">Sinh viên
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_design.png" alt="" class="menu-icon me-2">Thiết kế đồ họa
-                </a>
-            </li>
-            <li>
-                <a href="#" class="menu-link">
-                    <img src="~/Content/Icons/ICON_vip.png" alt="" class="menu-icon me-2">Cao cấp
-                </a>
-            </li>
-        </ul>*@
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_laptopchung.png" alt="" class="menu-icon me-2">Tất cả sản phẩm
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_gaming.png" alt="" class="menu-icon me-2">Gaming
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_office.png" alt="" class="menu-icon me-2">Văn phòng
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_student.png" alt="" class="menu-icon me-2">Sinh viên
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_design.png" alt="" class="menu-icon me-2">Thiết kế đồ họa
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link">
+                        <img src="~/Content/Icons/ICON_vip.png" alt="" class="menu-icon me-2">Cao cấp
+                    </a>
+                </li>
+            </ul>*@
                 </div>
 
                 <!-- Thương hiệu -->
                 <div class="menu-box">
                     <h5 class="fw-bold mb-3">Thương hiệu</h5>
-                    @Html.Action("_ThuongHieu","Home")
+                    @Html.Action("_ThuongHieu", "Home")
                     @*<ul class="list-unstyled">
-                        <li><a href="#" class="menu-link">Mac</a></li>
-                        <li><a href="#" class="menu-link">ASUS</a></li>
-                        <li><a href="#" class="menu-link">Lenovo</a></li>
-                        <li><a href="#" class="menu-link">Dell</a></li>
-                        <li><a href="#" class="menu-link">HP</a></li>
-                        <li><a href="#" class="menu-link">LG</a></li>
-                        <li><a href="#" class="menu-link">Gigabyte</a></li>
-                        <li><a href="#" class="menu-link">Samsung</a></li>
-                    </ul>*@
+                <li><a href="#" class="menu-link">Mac</a></li>
+                <li><a href="#" class="menu-link">ASUS</a></li>
+                <li><a href="#" class="menu-link">Lenovo</a></li>
+                <li><a href="#" class="menu-link">Dell</a></li>
+                <li><a href="#" class="menu-link">HP</a></li>
+                <li><a href="#" class="menu-link">LG</a></li>
+                <li><a href="#" class="menu-link">Gigabyte</a></li>
+                <li><a href="#" class="menu-link">Samsung</a></li>
+            </ul>*@
                 </div>
 
                 <!-- Lọc theo giá -->
                 <div class="menu-box ">
                     <h5 class="fw-bold mb-3">Lọc theo giá</h5>
                     <ul class="list-unstyled">
-                        <li><a href="#" class="menu-link">Tất cả mức giá</a></li>
-                        <li><a href="#" class="menu-link">Dưới 10 triệu</a></li>
-                        <li><a href="#" class="menu-link">10 - 20 triệu</a></li>
-                        <li><a href="#" class="menu-link">20 - 30 triệu</a></li>
-                        <li><a href="#" class="menu-link">30 - 40 triệu</a></li>
-                        <li><a href="#" class="menu-link">Trên 40 triệu</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price="all"})" class="menu-link">Tất cả mức giá</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price=0})" class="menu-link">Dưới 10 triệu</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price=1})" class="menu-link">10 - 20 triệu</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price=2})" class="menu-link">20 - 30 triệu</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price=3})" class="menu-link">30 - 40 triệu</a></li>
+                        <li><a href="@Url.Action("TimTheoGia", new {price=4})" class="menu-link">Trên 40 triệu</a></li>
                     </ul>
                 </div>
+
+                @Html.Action("_TimKiemNangCao", "Home")
             </div>
 
             <!-- Không gian trống cho danh sách sản phẩm -->

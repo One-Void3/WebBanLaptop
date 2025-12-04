@@ -18,10 +18,14 @@
 </div>
 
 <!-- Search -->
-<div class="search-box">
-    <input type="text" class="search-input" placeholder="Search everything">
-    <button class="btn-search">Search</button>
-</div>
+@using (Html.BeginForm("TimNguoiDungTheoTen", "Admin", FormMethod.Get))
+{
+    <div class="search-box">
+        <input type="text" name="Ten" class="search-input" placeholder="Search everything">
+        <button class="btn-search">Search</button>
+    </div>
+
+}
 
 <!-- Table -->
 <div class="table-wrapper">
