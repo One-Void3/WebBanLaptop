@@ -31,6 +31,8 @@ namespace Web_Ban_Laptop
         public Nullable<System.DateTime> NgaySinh { get; set; }
         public string DiaChi { get; set; }
         public string VaiTro { get; set; }
+        public string ResetPasswordToken { get; set; }
+        public Nullable<System.DateTime> ResetPasswordExpiry { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblDanhGia> tblDanhGias { get; set; }

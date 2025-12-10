@@ -1,0 +1,199 @@
+﻿@model tblSanPham
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = Model?.TenSP ?? "Chi ti?t s?n ph?m";
+    var reviews = ViewBag.Reviews as List<tblDanhGia>;
+    var avg = ViewBag.AvgRating ?? 0;
+    var reviewCount = ViewBag.ReviewCount ?? 0;
+}
+
+<link href="@Url.Content("~/Content/TrangChu.css")" rel="stylesheet" />
+
+<div class="row">
+    <div class="col-md-7">
+
+        <div class="card mb-3" style="border:0">
+            <img id="main-image"
+                 src="@Url.Content("~/Content/AnhDaiDien/" + Model.AnhDaiDienSP)"
+                 class="card-img-top rounded"
+                 alt="@Model.TenSP"
+                 style="height:420px; object-fit:contain;" />
+            @* Mình sửa object-fit:contain để ảnh không bị cắt mất góc *@
+        </div>
+
+        <div class="d-flex gap-2">
+            @* Ảnh gốc (ảnh đại diện) cũng nên cho vào list nhỏ để click quay lại *@
+            <div style="width:70px; height:70px; overflow:hidden; border-radius:8px; border:2px solid #e9ecef; cursor:pointer" class="thumb-container">
+                <img class="thumb-img" src="@Url.Content("~/Content/AnhDaiDien/" + Model.AnhDaiDienSP)" style="width:100%; height:100%; object-fit:cover;" />
+            </div>
+
+            @foreach (var img in Model.tblHinAnhs.Take(4))
+            {
+                <div style="width:70px; height:70px; overflow:hidden; border-radius:8px; border:2px solid #e9ecef; cursor:pointer" class="thumb-container">
+                    <img class="thumb-img"
+                         src="@Url.Content("~/Content/AnhLienQuan/" + img.HinhAnh)"
+                         style="width:100%; height:100%; object-fit:cover;" />
+                </div>
+            }
+        </div>
+
+        <hr />
+
+        <div class="card p-3">
+            <h5>Các đánh giá</h5>
+            <div class="mb-3">
+                <strong class="me-2">@avg</strong>
+                <span>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        if (i <= Math.Round((double)avg))
+                        {
+                            <i class="bi bi-star-fill text-warning"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-star text-secondary"></i>
+                        }
+                    }
+                </span>
+                <small class="text-muted ms-2">(@reviewCount đánh giá)</small>
+            </div>
+
+            @if (reviews != null && reviews.Any())
+            {
+                foreach (var r in reviews)
+                {
+                    <div class="border p-2 mb-2 rounded">
+                        <div class="d-flex justify-content-between">
+                            <strong>@r.TenNguoiDG</strong>
+                            <span>
+                                @for (int s = 0; s < (r.SoSao ?? 0); s++)
+                                {
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                }
+                                @for (int s = (r.SoSao ?? 0); s < 5; s++)
+                                {
+                                    <i class="bi bi-star text-secondary"></i>
+                                }
+                            </span>
+                        </div>
+                        <div>@r.BinhLuan</div>
+                        <small class="text-muted">@r.NgayDanhGia</small>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">Chưa có đánh giá nào cho sản phẩm này.</div>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <h3>@Model.TenSP</h3>
+
+        <div class="d-flex align-items-center mb-2">
+            <div class="me-3">
+                @for (int i = 0; i < 5; i++)
+                {
+                    if (i < Math.Round((double)avg))
+                    {
+                        <i class="bi bi-star-fill text-warning" style="font-size:22px"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star text-secondary" style="font-size:22px"></i>
+                    }
+                }
+            </div>
+            <div class="text-muted">(@reviewCount Đánh giá)</div>
+        </div>
+
+        <div class="mb-3">
+            @if (Model.GiamGia > 0)
+            {
+                <div class="fs-5 text-muted text-decoration-line-through">@Model.Gia.ToString("N0")</div>
+                <div class="fs-4 text-danger fw-bold">
+                    @* Dùng GetValueOrDefault() để nếu null thì tính là 0 *@
+                    @((Model.Gia - (Model.GiamGia.GetValueOrDefault(0))).ToString("N0"))
+                </div>
+            }
+            else
+            {
+                <div class="fs-4 text-danger fw-bold">@Model.Gia.ToString("N0") </div>
+            }
+        </div>
+
+        <div class="d-flex gap-2 mb-3">
+            @* 1. NÚT THÊM VÀO GIỎ (Sử dụng AJAX giống trang chủ) *@
+            <button type="button"
+                    onclick="addToCartAjax(@Model.IDSP)"
+                    class="btn btn-primary"
+                    style="background-color:#1e6fdb; border:none">
+                Thêm vào giỏ hàng
+            </button>
+
+            @* 2. NÚT MUA NGAY (Sử dụng Link truyền thống để chuyển hướng sang Giỏ hàng) *@
+            <a href="@Url.Action("AddToCart", "GioHang", new { id = Model.IDSP })"
+               class="btn btn-warning"
+               style="background-color:#ff6b00; color:#fff; border:none; text-decoration:none; display:flex; align-items:center;">
+                Mua ngay
+            </a>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.DacDiemNoiBat))
+        {
+            <div class="card p-3 rounded" style="border-radius:12px">
+                <h5>Đặc điểm nổi bật</h5>
+                <p class="text-muted">@Html.Raw(Model.DacDiemNoiBat)</p>
+
+            </div>
+        }
+
+
+        <div class="card p-3 rounded" style="border-radius:12px">
+
+            <h5>Thông số kỹ thuật</h5>
+            <ul>
+                <li><strong>Card đồ họa:</strong> @Model.CardDoHoa</li>
+                <li><strong>RAM:</strong> @Model.DungLuongRAM (@Model.LoaiRAM)</li>
+                <li><strong>Ổ cứng:</strong> @Model.OCung</li>
+                <li><strong>Màn hình:</strong> @Model.KichThuocManHinh - @Model.DoPhanGiaiManHinh</li>
+                <li><strong>Pin:</strong> @Model.Pin</li>
+                <li><strong>Hệ điều hành:</strong> @Model.HeDieuHanh</li>
+                <li><strong>CPU:</strong> @Model.LoaiCPU</li>
+                <li><strong>Cổng giao tiếp:</strong> @Model.CongGiaoTiep</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <script>
+        $(document).ready(function () {
+            // Kiểm tra xem code có chạy không bằng cách in ra Console
+            console.log("Script đã chạy!");
+
+            // Bắt sự kiện click vào ảnh có class 'thumb-img'
+            $(".thumb-img").on("click", function () {
+                console.log("Đã click vào ảnh nhỏ!"); // Kiểm tra xem click có ăn không
+
+                // 1. Lấy đường dẫn (src) của ảnh nhỏ vừa được click
+                var newSrc = $(this).attr("src");
+
+                // 2. Gán đường dẫn đó cho ảnh lớn (có id là main-image)
+                $("#main-image").attr("src", newSrc);
+
+                // 3. (Hiệu ứng phụ) Làm đẹp border
+                $(".thumb-container").css("border-color", "#e9ecef"); // Reset viền
+                $(this).parent().css("border-color", "#1e6fdb");      // Active viền
+            });
+        });
+    </script>
+}

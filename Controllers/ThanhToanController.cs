@@ -1,0 +1,252 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using Web_Ban_Laptop.Models;
+
+namespace Web_Ban_Laptop.Controllers
+{
+    // ThanhToanController xử lý chức năng thanh toán đơn hàng
+    public class ThanhToanController : Controller
+    {
+        QL_LapTopEntities1 db = new QL_LapTopEntities1();
+
+
+        public ActionResult Index()
+        {
+            // 1. Kiểm tra giỏ hàng có trống không?
+            var cart = Session["Cart"] as List<CartItem>;
+            if (cart == null || !cart.Any())
+            {
+                return RedirectToAction("Index", "GioHang");
+            }
+
+            // 2. KIỂM TRA ĐĂNG NHẬP (QUAN TRỌNG)
+            if (Session["User"] == null)
+            {
+                // Lưu lại trang hiện tại để sau khi login xong tự động quay lại trang thanh toán (Option nâng cao)
+                // Session["ReturnUrl"] = "/ThanhToan/Index"; 
+
+                return RedirectToAction("Login", "Account");
+            }
+
+            // 3. Nếu đã đăng nhập, lấy thông tin User để điền sẵn vào form (Option)
+            var user = Session["User"] as tblNguoiDung;
+            ViewBag.User = user;
+
+            // Tính toán tổng tiền... (giữ nguyên code cũ của bạn)
+            ViewBag.Total = cart.Sum(item => item.Gia * item.SoLuong);
+
+            return View();
+        }
+
+        //[Chí Tâm]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Index(string HoTen, string SDT, string Email, string DiaChiGiaoHang, string Tinh, string Quan, string Phuong, string PhuongThucTT, string GhiChu)
+        {
+            try
+            {
+                // Get current user id if stored in session (optional)
+                int? idnd = null;
+                if (Session["IDND"] != null)
+                {
+                    int tmp;
+                    if (int.TryParse(Session["IDND"].ToString(), out tmp)) idnd = tmp;
+                }
+
+                decimal total = 0;
+                var cart = Session["Cart"] as List<CartItem>;
+                if (cart != null)
+                {
+                    total = cart.Sum(x => x.Gia * x.SoLuong);
+                    Session["CartTotal"] = total;
+                }
+                else if (Session["CartTotal"] != null)
+                {
+                    decimal.TryParse(Session["CartTotal"].ToString(), out total);
+                }
+
+                // Biến để lưu địa chỉ giao hàng đầy đủ (ghép 4 ô input từ ThanhToan/Index.cshtml)
+                string diaChiDayDu = string.Format("{0}, {1}, {2}, {3}", DiaChiGiaoHang, Phuong, Quan, Tinh);
+
+                // Create new order
+                var donHang = new tblDonHang
+                {
+                    IDND = idnd, // Lưu ID tài khoản để biết ai đặt (để tích điểm, xem lịch sử)
+                    NgayDH = DateTime.Now,
+
+                    // --- [THÊM MỚI] LƯU THÔNG TIN NGƯỜI NHẬN ---
+                    // Lưu dữ liệu từ form vào 3 cột mới trong Database
+                    TenNguoiNhan = HoTen,   // Tên người nhận hàng
+                    SDTNguoiNhan = SDT,     // Số điện thoại người nhận để Shipper gọi
+                    EmailNguoiNhan = Email, // Email để gửi hóa đơn (nếu cần)
+                                            // ---------------------------------------------
+
+                    DiaChiGiaoHang = diaChiDayDu, // Địa chỉ giao hàng cụ thể của đơn này
+                    TongTien = total,
+                    GhiChu = GhiChu,
+                    TrangThaiDH = "Đang chờ xử lý",
+                    PhiVanChuyen = 0,
+
+                    
+                };
+
+                db.tblDonHangs.Add(donHang);
+                db.SaveChanges();
+
+                // Create payment record
+                var thanhToan = new tblThanhToan
+                {
+                    MaDH = donHang.MaDH,
+                    PhuongThucTT = PhuongThucTT,
+                    NgayTT = DateTime.Now,
+                    ThanhTien = total,
+                    // Lưu ý: Chuỗi này phải khớp với Check Constraint trong SQL
+                    TrangThaiTT = "Chưa thanh toán"
+                };
+
+                db.tblThanhToans.Add(thanhToan);
+                db.SaveChanges();
+
+                // If cart items exist in Session, create tblChiTietDH records here.
+                if (cart != null && cart.Any())
+                {
+                    foreach (var it in cart)
+                    {
+                        var ct = new tblChiTietDH
+                        {
+                            MaDH = donHang.MaDH,
+                            IDSP = it.IDSP,
+                            GiaBan = it.Gia,
+                            SoLuong = it.SoLuong
+                        };
+                        db.tblChiTietDHs.Add(ct);
+                    }
+                    db.SaveChanges();
+                }
+
+                // Clear cart session
+                Session["Cart"] = null;
+                Session["CartTotal"] = null;
+
+                // Redirect to success page and require rating for purchased products
+                return RedirectToAction("Success", new { id = donHang.MaDH });
+            }
+            catch (Exception ex)
+            {
+                // Log exception if you have logging
+                ModelState.AddModelError("", "Có lỗi khi tạo đơn hàng: " + ex.Message);
+                ViewBag.Total = Session["CartTotal"] ?? 0;
+                return View();
+            }
+        }
+
+        // Show success page with rating form for order's products
+        public ActionResult Success(int id)
+        {
+            // Load order and its products
+            var donHang = db.tblDonHangs.Find(id);
+            if (donHang == null)
+                return HttpNotFound();
+
+            var chiTiets = db.tblChiTietDHs.Where(x => x.MaDH == id).ToList();
+            var products = chiTiets.Select(x => x.tblSanPham).ToList();
+
+            ViewBag.OrderId = id;
+            ViewBag.Products = products;
+
+            // Also load existing reviews for these products (sorted by star desc then date desc)
+            var productIds = products.Select(p => p.IDSP).ToList();
+            var reviews = db.tblDanhGias
+                            .Where(dg => productIds.Contains(dg.IDSP ?? 0))
+                            .OrderByDescending(dg => dg.SoSao)
+                            .ThenByDescending(dg => dg.NgayDanhGia)
+                            .ToList();
+            ViewBag.Reviews = reviews;
+
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SubmitRatings(int maDH, FormCollection form)
+        {
+            // Ensure order exists
+            var donHang = db.tblDonHangs.Find(maDH);
+            if (donHang == null)
+                return HttpNotFound();
+
+            var chiTiets = db.tblChiTietDHs.Where(x => x.MaDH == maDH).ToList();
+            if (!chiTiets.Any())
+            {
+                ModelState.AddModelError("", "Không có sản phẩm để đánh giá.");
+                return RedirectToAction("Success", new { id = maDH });
+            }
+
+            // Get current user info if available
+            int? idnd = null;
+            string tenNguoi = null;
+            if (Session["IDND"] != null)
+            {
+                int tmp;
+                if (int.TryParse(Session["IDND"].ToString(), out tmp)) idnd = tmp;
+                var nd = db.tblNguoiDungs.Find(idnd);
+                if (nd != null) tenNguoi = nd.HoTen;
+            }
+
+            var ratingsToAdd = new List<tblDanhGia>();
+
+            foreach (var ct in chiTiets)
+            {
+                string keyRating = "rating_" + ct.IDSP;
+                string keyComment = "comment_" + ct.IDSP;
+
+                var ratingStr = form[keyRating];
+                var comment = form[keyComment];
+
+                int ratingVal = 0;
+                if (string.IsNullOrEmpty(ratingStr) || !int.TryParse(ratingStr, out ratingVal) || ratingVal < 1 || ratingVal > 5)
+                {
+                    ModelState.AddModelError("", "Bạn phải đánh giá từ 1 đến 5 sao cho tất cả sản phẩm.");
+                    return RedirectToAction("Success", new { id = maDH });
+                }
+
+                var dg = new tblDanhGia
+                {
+                    IDSP = ct.IDSP,
+                    IDND = idnd,
+                    TenNguoiDG = tenNguoi ?? "Khách hàng",
+                    SoSao = ratingVal,
+                    BinhLuan = comment,
+                    NgayDanhGia = DateTime.Now
+                };
+
+                ratingsToAdd.Add(dg);
+            }
+
+            // Save all ratings
+            foreach (var r in ratingsToAdd)
+            {
+                db.tblDanhGias.Add(r);
+            }
+            db.SaveChanges();
+
+            // After saving, reload reviews to show updated list
+            var productIds = chiTiets.Select(x => x.IDSP ?? 0).ToList();
+            var reviews = db.tblDanhGias
+                            .Where(dg => productIds.Contains(dg.IDSP ?? 0))
+                            .OrderByDescending(dg => dg.SoSao)
+                            .ThenByDescending(dg => dg.NgayDanhGia)
+                            .ToList();
+
+            ViewBag.OrderId = maDH;
+            ViewBag.Products = chiTiets.Select(x => x.tblSanPham).ToList();
+            ViewBag.Reviews = reviews;
+            ViewBag.Message = "Cảm ơn bạn đã đánh giá.";
+
+            return View("Success");
+        }
+    }
+}

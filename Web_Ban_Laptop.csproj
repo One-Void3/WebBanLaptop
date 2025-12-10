@@ -52,10 +52,26 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="Google.Apis, Version=1.73.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>packages\Google.Apis.1.73.0\lib\net462\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth, Version=1.73.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>packages\Google.Apis.Auth.1.73.0\lib\net462\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core, Version=1.73.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>packages\Google.Apis.Core.1.73.0\lib\net462\Google.Apis.Core.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Web.DynamicData" />
@@ -64,6 +80,12 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Http, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.WebApi.WebHost.5.2.9\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
@@ -108,9 +130,6 @@
       <Private>True</Private>
       <HintPath>packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json">
-      <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
     <Reference Include="WebGrease">
       <Private>True</Private>
       <HintPath>packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
@@ -129,60 +148,69 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\AdminController.cs" />
+    <Compile Include="Controllers\GioHangController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\ThanhToanController.cs" />
+    <Compile Include="Controllers\ValuesController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\CartItem.cs" />
     <Compile Include="Models\NguoiDung.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="QL_Laptop1.Context.cs">
+    <Compile Include="SQL_QL_Laptop.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop1.Context.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.Context.tt</DependentUpon>
     </Compile>
-    <Compile Include="QL_Laptop1.cs">
+    <Compile Include="SQL_QL_Laptop.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
-    <Compile Include="QL_Laptop1.Designer.cs">
+    <Compile Include="SQL_QL_Laptop.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="sysdiagram.cs">
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblChiTietDH.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhGia.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhMuc.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDonHang.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblHinAnh.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblLienHe.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblNguoiDung.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblSanPham.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblSanPham_DanhMuc.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThanhToan.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThuongHieu.cs">
-      <DependentUpon>QL_Laptop1.tt</DependentUpon>
+      <DependentUpon>SQL_QL_Laptop.tt</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
@@ -194,7 +222,7 @@
     <Content Include="Content\AnhDaiDien\ASUS_03.png" />
     <Content Include="Content\AnhDaiDien\Dell_01.png" />
     <Content Include="Content\AnhDaiDien\Dell_02.png" />
-    <Content Include="Content\AnhDaiDien\Dell_02_03.png" />
+    <Content Include="Content\AnhDaiDien\Dell_03.png" />
     <Content Include="Content\AnhDaiDien\Gigabyte_01.png" />
     <Content Include="Content\AnhDaiDien\Gigabyte_02.png" />
     <Content Include="Content\AnhDaiDien\Gigabyte_03.png" />
@@ -279,9 +307,12 @@
     <Content Include="Content\AnhLienQuan\Mac_02_03.png" />
     <Content Include="Content\AnhLienQuan\Mac_03_01.png" />
     <Content Include="Content\AnhLienQuan\Mac_03_02.png" />
-    <Content Include="Content\AnhLienQuan\Samsumg_01_01.png" />
-    <Content Include="Content\AnhLienQuan\Samsumg_01_02.png" />
-    <Content Include="Content\AnhLienQuan\Samsumg_01_03.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_02_01.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_02_02.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_02_03.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_01_01.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_01_02.png" />
+    <Content Include="Content\AnhLienQuan\Samsung_01_03.png" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -323,34 +354,19 @@
     <Content Include="Content\Icons\ICON_vip.png" />
     <Content Include="Content\Icons\ICON_visible.png" />
     <Content Include="Content\layoutofTrangChu.css" />
+    <Content Include="Content\TaiKhoanNganHang\QR_ThanhToan.png" />
     <Content Include="Content\TrangChu.css" />
     <Content Include="Content\TrangChu.js" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
-    <Content Include="QL_Laptop1.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
-      <LastGenOutput>QL_Laptop1.Context.cs</LastGenOutput>
-    </Content>
-    <Content Include="QL_Laptop1.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
-      <LastGenOutput>QL_Laptop1.cs</LastGenOutput>
-    </Content>
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
     <Content Include="Scripts\bootstrap.esm.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
-    <EntityDeploy Include="QL_Laptop1.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>QL_Laptop1.Designer.cs</LastGenOutput>
-    </EntityDeploy>
-    <Content Include="QL_Laptop1.edmx.diagram">
-      <DependentUpon>QL_Laptop1.edmx</DependentUpon>
-    </Content>
+    <Content Include="Content\Data\data.json" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -362,6 +378,16 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="SQL_QL_Laptop.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>SQL_QL_Laptop.edmx</DependentUpon>
+      <LastGenOutput>SQL_QL_Laptop.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="SQL_QL_Laptop.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>SQL_QL_Laptop.edmx</DependentUpon>
+      <LastGenOutput>SQL_QL_Laptop.cs</LastGenOutput>
+    </Content>
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -380,6 +406,23 @@
     <Content Include="Views\Admin\TrangChu.cshtml" />
     <Content Include="Views\Shared\_LayoutAdmin.cshtml" />
     <Content Include="Views\Home\_TimKiemNangCao.cshtml" />
+    <Content Include="Views\Admin\TrangDanhMucSP.cshtml" />
+    <Content Include="Views\Home\Detail.cshtml" />
+    <Content Include="Views\GioHang\Index.cshtml" />
+    <Content Include="Views\ThanhToan\Index.cshtml" />
+    <Content Include="Views\ThanhToan\Success.cshtml" />
+    <Content Include="Views\Admin\Login.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Account\ResetPassword.cshtml" />
+    <EntityDeploy Include="SQL_QL_Laptop.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>SQL_QL_Laptop.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="SQL_QL_Laptop.edmx.diagram">
+      <DependentUpon>SQL_QL_Laptop.edmx</DependentUpon>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

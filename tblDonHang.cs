@@ -23,6 +23,9 @@ namespace Web_Ban_Laptop
     
         public int MaDH { get; set; }
         public Nullable<int> IDND { get; set; }
+        public string TenNguoiNhan { get; set; }
+        public string SDTNguoiNhan { get; set; }
+        public string EmailNguoiNhan { get; set; }
         public System.DateTime NgayDH { get; set; }
         public string DiaChiGiaoHang { get; set; }
         public Nullable<decimal> TongTien { get; set; }

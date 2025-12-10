@@ -247,3 +247,18 @@ D:\LTW\DoAnLtw\WebBanLaptop\obj\Debug\Web_Ban_Laptop.csproj.CoreCompileInputs.ca
 D:\LTW\DoAnLtw\WebBanLaptop\obj\Debug\Web_Ban_.1ACA537A.Up2Date
 D:\LTW\DoAnLtw\WebBanLaptop\obj\Debug\Web_Ban_Laptop.dll
 D:\LTW\DoAnLtw\WebBanLaptop\obj\Debug\Web_Ban_Laptop.pdb
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Net.Http.Formatting.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Web.Http.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Web.Http.WebHost.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Net.Http.Formatting.xml
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Web.Http.xml
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\System.Web.Http.WebHost.xml
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Auth.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Core.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.dll
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.pdb
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.xml
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Auth.pdb
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Auth.xml
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Core.pdb
+C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Core.xml

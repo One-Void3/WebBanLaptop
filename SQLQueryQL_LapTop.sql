@@ -92,6 +92,9 @@ create table tblDonHang
 (
 	MaDH int identity(1,1) not null,
 	IDND int,
+	TenNguoiNhan nvarchar(100),
+	SDTNguoiNhan varchar(20),
+	EmailNguoiNhan nvarchar(100),
 	NgayDH date default getdate() not null,-- ngày lập hóa đơn
 	DiaChiGiaoHang nvarchar(255) not null,
 	TongTien decimal(18,2),
@@ -104,6 +107,8 @@ create table tblDonHang
 	constraint FK_tblDonHang_tblNguoiDung foreign key(IDND) references tblNguoiDung(IDND)
 )
 go
+
+
 
 create table tblChiTietDH
 (
@@ -165,6 +170,9 @@ create table tblLienHe
 )
 go
 
+ALTER TABLE tblNguoiDung ADD ResetPasswordToken VARCHAR(100) NULL;
+ALTER TABLE tblNguoiDung ADD ResetPasswordExpiry DATETIME NULL;
+go
 
 
 
@@ -175,3 +183,37 @@ go
 
 
 
+--DROP TABLE IF EXISTS tblLienHe;
+--DROP TABLE IF EXISTS tblDanhGia;
+--DROP TABLE IF EXISTS tblThanhToan;
+--DROP TABLE IF EXISTS tblChiTietDH;
+--DROP TABLE IF EXISTS tblDonHang;
+--DROP TABLE IF EXISTS tblSanPham_DanhMuc;
+--DROP TABLE IF EXISTS tblHinAnh; -- (Lưu ý tên bảng trong ảnh của bạn là HinAnh thiếu chữ h)
+
+--DROP TABLE IF EXISTS tblSanPham;
+
+---- 3. Cuối cùng mới xóa được các bảng cha (Bảng gốc)
+--DROP TABLE IF EXISTS tblDanhMuc;
+--DROP TABLE IF EXISTS tblThuongHieu;
+--DROP TABLE IF EXISTS tblNguoiDung;
+
+--PRINT 'Da xoa sach cac bang trong database model';
+--GO
+
+---- Bước 1: Thoát khỏi model, chuyển về master
+--USE master;
+--GO
+
+---- Bước 2: (Tùy chọn) Kill các kết nối đang treo trong model (nếu cần thiết)
+--DECLARE @kill varchar(8000) = '';
+--SELECT @kill = @kill + 'kill ' + CONVERT(varchar(5), session_id) + ';'
+--FROM sys.dm_exec_sessions
+--WHERE database_id = db_id('model') AND session_id <> @@SPID;
+
+--EXEC(@kill);
+--GO
+
+---- Bước 3: Tạo database mới bình thường
+--CREATE DATABASE QL_LapTop;
+--GO

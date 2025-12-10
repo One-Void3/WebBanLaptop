@@ -10,7 +10,7 @@ namespace Web_Ban_Laptop.Controllers
     public class HomeController : Controller
     {
         QL_LapTopEntities1 db = new QL_LapTopEntities1();
-
+        
         // =================== TRANG CHỦ ===================
         public ActionResult TrangChu()
         {
@@ -239,6 +239,20 @@ namespace Web_Ban_Laptop.Controllers
 
             ViewBag.splq = splq;
 
+            // Lấy danh sách đánh giá của sản phẩm, sắp xếp theo số sao giảm dần rồi theo ngày
+            var reviews = db.tblDanhGias
+                            .Where(dg => dg.IDSP == id)
+                            .OrderByDescending(dg => dg.SoSao)
+                            .ThenByDescending(dg => dg.NgayDanhGia)
+                            .ToList();
+
+            ViewBag.Reviews = reviews;
+
+            int reviewCount = reviews.Count;
+            double avg = reviewCount > 0 ? reviews.Average(dg => (double)(dg.SoSao ?? 0)) : 0;
+            ViewBag.ReviewCount = reviewCount;
+            ViewBag.AvgRating = Math.Round(avg, 1);
+
             return View(sp);
         }
 
@@ -249,6 +263,22 @@ namespace Web_Ban_Laptop.Controllers
             ViewBag.ListThuongHieu = new SelectList(db.tblThuongHieux.ToList(), "MaTH", "TenTH");
 
             return PartialView();
+        }
+        // =================== Drop Down dữ liệu của tỉnh thành quận huyện ===================
+        public ActionResult GetDiaGioiHanhChinh()
+        {
+            // 1. Lấy đường dẫn file trên server
+            string filePath = Server.MapPath("~/Content/Data/data.json");
+
+            // 2. Đọc nội dung file
+            if (System.IO.File.Exists(filePath))
+            {
+                string json = System.IO.File.ReadAllText(filePath);
+                // 3. Trả về dưới dạng JSON
+                return Content(json, "application/json");
+            }
+
+            return HttpNotFound();
         }
     }
 }

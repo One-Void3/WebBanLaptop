@@ -1,0 +1,114 @@
+﻿@using Web_Ban_Laptop.Models
+@model dynamic
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Thanh toán thành công - Đánh giá";
+
+    // Ép kiểu tường minh để tránh lỗi
+    var products = ViewBag.Products as List<tblSanPham>;
+    var reviews = ViewBag.Reviews as List<tblDanhGia>;
+}
+
+<div class="container my-5">
+    <div class="alert alert-success text-center">
+        <h3><i class="bi bi-check-circle-fill"></i> Đặt hàng thành công</h3>
+        <p class="fs-5">Mã đơn hàng của bạn: <strong>@ViewBag.OrderId</strong></p>
+    </div>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-info">@ViewBag.Message</div>
+    }
+
+    <div class="row mt-4">
+        <div class="col-md-7">
+            @if (products == null || !products.Any())
+            {
+                <div class="alert alert-warning">Không có sản phẩm để đánh giá.</div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Vui lòng đánh giá sản phẩm (Bắt buộc)</h5>
+                    </div>
+                    <div class="card-body">
+                        @using (Html.BeginForm("SubmitRatings", "ThanhToan", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            @Html.Hidden("maDH", (int)ViewBag.OrderId)
+
+                            foreach (var p in products)
+                            {
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="d-flex gap-3 align-items-start">
+                                        <img src="@Url.Content("~/Content/AnhDaiDien/" + p.AnhDaiDienSP)"
+                                             style="width:70px; height:70px; object-fit:contain; border:1px solid #eee; border-radius:8px" />
+
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-bold">@p.TenSP</h6>
+
+                                            <div class="mb-2">
+                                                <label class="form-label fw-bold small">Đánh giá sao:</label>
+                                                <select name="rating_@p.IDSP" class="form-select form-select-sm d-inline-block w-auto" required>
+                                                    <option value="">--Chọn--</option>
+                                                    <option value="5">5 sao - Tuyệt vời</option>
+                                                    <option value="4">4 sao - Tốt</option>
+                                                    <option value="3">3 sao - Bình thường</option>
+                                                    <option value="2">2 sao - Kém</option>
+                                                    <option value="1">1 sao - Tệ</option>
+                                                </select>
+                                            </div>
+
+                                            <div>
+                                                <label class="form-label fw-bold small">Nhận xét:</label>
+                                                <textarea name="comment_@p.IDSP" class="form-control" rows="2" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="text-end">
+                                <a href="@Url.Action("TrangChu", "Home")" class="btn btn-outline-secondary me-2">Về trang chủ</a>
+                                <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-5">
+            <h5 class="mb-3">Lịch sử đánh giá</h5>
+            <div class="card border-0 shadow-sm bg-light">
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    @if (reviews != null && reviews.Any())
+                    {
+                        foreach (var r in reviews)
+                        {
+                            <div class="card mb-2 border-0 shadow-sm">
+                                <div class="card-body p-2">
+                                    <div class="d-flex justify-content-between">
+                                        <strong class="text-primary">@r.TenNguoiDG</strong>
+                                        <span class="text-warning">
+                                            @r.SoSao <i class="bi bi-star-fill"></i>
+                                        </span>
+                                    </div>
+                                    <p class="mb-1 small text-muted">@r.BinhLuan</p>
+                                    <small class="text-secondary" style="font-size: 0.75rem">
+                                        @string.Format("{0:dd/MM/yyyy}", r.NgayDanhGia)
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3">Chưa có đánh giá nào.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

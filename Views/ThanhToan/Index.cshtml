@@ -1,0 +1,343 @@
+﻿@using Web_Ban_Laptop.Models
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Thanh toán";
+    var cart = Session["Cart"] as List<CartItem> ?? new List<CartItem>();
+    decimal subtotal = cart.Sum(i => i.Gia * i.SoLuong);
+}
+
+<style>
+    /* ... Giữ nguyên phần CSS của bạn ... */
+  
+    .form-label {
+        font-weight: 500;
+        font-size: 0.9rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+        background-color: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        padding: 0.6rem 0.75rem;
+    }
+
+        .form-control:focus {
+            background-color: #fff;
+            box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.2);
+            border-color: #ff6b00;
+        }
+
+    .payment-option {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #fff;
+    }
+
+        .payment-option:has(input:checked) {
+            border-color: #ff6b00;
+            background-color: #fff8f5;
+        }
+
+        .payment-option label {
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+    .order-summary-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        background: #fff;
+    }
+
+    .btn-order {
+        background-color: #ff4500;
+        color: white;
+        font-weight: bold;
+        padding: 12px;
+        border-radius: 6px;
+        border: none;
+        width: 100%;
+        margin-top: 15px;
+    }
+
+        .btn-order:hover {
+            background-color: #e03e00;
+            color: white;
+        }
+</style>
+
+<div class="container my-5 ">
+    <h3 class="mb-4 fw-bold">Thanh toán</h3>
+
+    @using (Html.BeginForm("Index", "ThanhToan", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="mb-3">Thông tin giao hàng</h5>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="HoTen" class="form-control" placeholder="Nhập họ và tên" required />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-7">
+                                <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                                <input type="text" name="SDT" class="form-control" placeholder="Nhập số điện thoại" required />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="Email" class="form-control" placeholder="Nhập email" />
+                            </div>
+                        </div>
+                        @* Phần drop down địa chỉ [Chí Tâm] *@
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Địa chỉ <span class="text-danger">*</span></label>
+                                <input type="text" name="DiaChiGiaoHang" class="form-control" placeholder="Số nhà, tên đường" required />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+                                <select id="city" class="form-select" required>
+                                    <option value="" selected>Chọn tỉnh thành</option>
+                                </select>
+                                <input type="hidden" name="Tinh" id="tinh_text" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Quận/Huyện <span class="text-danger">*</span></label>
+                                <select id="district" class="form-select" required>
+                                    <option value="" selected>Chọn quận huyện</option>
+                                </select>
+                                <input type="hidden" name="Quan" id="quan_text" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Phường/Xã <span class="text-danger">*</span></label>
+                                <select id="ward" class="form-select" required>
+                                    <option value="" selected>Chọn phường xã</option>
+                                </select>
+                                <input type="hidden" name="Phuong" id="phuong_text" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea name="GhiChu" class="form-control" rows="3" placeholder="Ghi chú thêm về đơn hàng (không bắt buộc)"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="mb-3">Phương thức thanh toán</h5>
+
+                        <div class="payment-option">
+                            <label class="d-flex align-items-center">
+                                <input type="radio" name="PhuongThucTT" value="Tiền mặt" class="form-check-input me-3" checked />
+                                <div>
+                                    <div class="fw-bold">Thanh toán khi nhận hàng (COD)</div>
+                                    <small class="text-muted">Thanh toán bằng tiền mặt khi nhận hàng</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-option">
+                            <label class="d-flex align-items-center">
+                                <input type="radio" name="PhuongThucTT" value="Thẻ ngân hàng" class="form-check-input me-3" />
+                                <div>
+                                    <div class="fw-bold">Chuyển khoản ngân hàng</div>
+                                    <small class="text-muted">Chuyển khoản qua ngân hàng</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div id="qr-info" class="mt-4 text-center border rounded p-3 bg-light" style="display:none;">
+                            <p class="fw-bold text-primary mb-2">QUÉT MÃ QR ĐỂ THANH TOÁN</p>
+
+                            <img src="~/Content/TaiKhoanNganHang/QR_ThanhToan.png" alt="Mã QR Thanh Toán" style="max-width: 200px; width: 100%; border-radius: 8px; border: 1px solid #ddd;" />
+
+                            <div class="mt-2 text-start small">
+                                <p class="mb-1"><strong>Ngân hàng:</strong> CAKE BANK</p>
+                                <p class="mb-1"><strong>Số tài khoản:</strong> 9999.8888.6666</p>
+                                <p class="mb-1"><strong>Chủ tài khoản:</strong>Nguyễn Chí Tâm</p>
+                                <p class="mb-0 text-danger"><strong>Nội dung CK:</strong> [Tên] + [SĐT] </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                @*<div class="order-summary-card shadow-sm sticky-top" style="top: 20px;">*@
+                <div class="order-summary-card shadow-sm">
+                    <h5 class="mb-4">Đơn hàng của bạn</h5>
+                    @*<div class="product-list mb-3" style="max-height: 300px; overflow-y: auto;">
+                        @foreach (var item in cart)
+                        {
+                            <div class="d-flex justify-content-between mb-2 small">
+                                <span>@item.TenSP <strong>x @item.SoLuong</strong></span>
+                                <span class="fw-bold">@((item.Gia * item.SoLuong).ToString("N0")) ₫</span>
+                            </div>
+                        }
+                    </div>*@
+                    <div class="product-list mb-3 pe-2" style="max-height: 300px; overflow-y: auto;">
+                        @foreach (var item in cart)
+                        {
+                            <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-2">
+                                <div class="me-2" style="flex: 1;">
+                                    <div class="fw-bold text-dark small mb-1" style="line-height: 1.3;">
+                                        @item.TenSP
+                                    </div>
+                                    <div class="text-muted small">
+                                        Số lượng: <strong class="text-dark">@item.SoLuong</strong>
+                                    </div>
+                                </div>
+
+                                <div class="fw-bold text-danger small text-nowrap">
+                                    @((item.Gia * item.SoLuong).ToString("N0")) ₫
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span class="fw-bold">@subtotal.ToString("N0") ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success">Miễn phí</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-6">Tổng cộng:</span>
+                        <span class="text-danger fw-bold fs-4">@subtotal.ToString("N0") ₫</span>
+                    </div>
+                    <button type="submit" class="btn-order">Đặt hàng</button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
+    @* link thư viện của jquery, xóa dòng này là cook phần drop down *@
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // lấy id của các phần tử có drop down
+            var citis = document.getElementById("city");
+            var districts = document.getElementById("district");
+            var wards = document.getElementById("ward");
+
+
+            // CÁCH 2: Dùng file Local (Khuyên dùng - Nhớ tạo file trước)
+             /*var urlApi = "/Content/Data/data.json";*/
+
+
+            var Parameter = {
+    // Thay vì gọi file trực tiếp, ta gọi Action vừa viết
+                url: '@Url.Action("GetDiaGioiHanhChinh", "Home")',
+                method: "GET",
+                responseType: "application/json",
+            };
+
+
+            var promise = axios(Parameter);
+            promise.then(function (result) {
+
+                // --- DÒNG BẠN CẦN THÊM ---
+                console.log("Dữ liệu tải về:", result.data);
+                // --------------------------
+
+                renderCity(result.data);
+            }).catch(function (error) {
+                // Nếu lỗi thì nó sẽ hiện ở đây
+                console.error("Có lỗi xảy ra:", error);
+            });
+
+            function renderCity(data) {
+                for (const x of data) {
+                    citis.options[citis.options.length] = new Option(x.Name, x.Id);
+                }
+
+                citis.onchange = function () {
+                    districts.length = 1;
+                    wards.length = 1;
+                    if (this.value != "") {
+                        const result = data.filter(n => n.Id === this.value);
+                        for (const k of result[0].Districts) {
+                            districts.options[districts.options.length] = new Option(k.Name, k.Id);
+                        }
+                    }
+                    updateHiddenInfo();
+                };
+
+                districts.onchange = function () {
+                    wards.length = 1;
+                    const dataCity = data.filter((n) => n.Id === citis.value);
+                    if (this.value != "") {
+                        const dataWards = dataCity[0].Districts.filter(n => n.Id === this.value)[0].Wards;
+                        for (const w of dataWards) {
+                            wards.options[wards.options.length] = new Option(w.Name, w.Id);
+                        }
+                    }
+                    updateHiddenInfo();
+                };
+
+                wards.onchange = function () {
+                    updateHiddenInfo();
+                }
+            }
+
+            function updateHiddenInfo() {
+                var tinhText = citis.options[citis.selectedIndex].text;
+                var quanText = districts.options[districts.selectedIndex].text;
+                var phuongText = wards.options[wards.selectedIndex].text;
+
+                document.getElementById('tinh_text').value = (tinhText != "Chọn tỉnh thành") ? tinhText : "";
+                document.getElementById('quan_text').value = (quanText != "Chọn quận huyện") ? quanText : "";
+                document.getElementById('phuong_text').value = (phuongText != "Chọn phường xã") ? phuongText : "";
+            }
+            // --- [THÊM MỚI] XỬ LÝ HIỆN QR CODE ---
+
+            // 1. Hàm kiểm tra để hiện/ẩn QR
+            function toggleQRCode() {
+                // Lấy giá trị của radio button đang được chọn
+                var method = $('input[name="PhuongThucTT"]:checked').val();
+
+                // Kiểm tra: Nếu chọn "Thẻ ngân hàng" thì hiện QR, ngược lại thì ẩn
+                // LƯU Ý: Nếu bạn muốn hiện QR khi chọn "Tiền mặt", hãy đổi chữ bên dưới thành 'Tiền mặt'
+                if (method === 'Thẻ ngân hàng') {
+                    $('#qr-info').slideDown(); // Hiệu ứng trượt xuống
+                } else {
+                    $('#qr-info').slideUp();   // Hiệu ứng trượt lên
+                }
+            }
+
+            // 2. Bắt sự kiện khi người dùng thay đổi lựa chọn
+            $('input[name="PhuongThucTT"]').change(function () {
+                toggleQRCode();
+            });
+
+            // 3. Chạy hàm 1 lần khi trang vừa tải xong (để check trạng thái mặc định)
+            toggleQRCode();
+        });
+    </script>
+}

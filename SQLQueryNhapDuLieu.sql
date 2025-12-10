@@ -4,7 +4,7 @@ go
 
 INSERT INTO dbo.tblNguoiDung (HoTen, GioiTinh, SDT, Email, MatKhau, NgaySinh, DiaChi, VaiTro)
 VALUES 
-(N'Nguyễn Văn A', N'Nam', '0901234567', 'admin@laptopshop.vn', 'admin123', '1990-01-01', N'Hà Nội', N'Admin'),
+(N'Nguyễn Văn A', N'Nam', '0901234567', 'laptopstore037@gmail.com', 'laptopstore123', '1990-01-01', N'Hà Nội', N'Admin'),
 (N'Trần Thị B', N'Nữ', '0912345678', 'user1@gmail.com', 'user123', '1995-02-15', N'Hồ Chí Minh', N'KhachHang'),
 (N'Lê Văn C', N'Nam', '0923456789', 'user2@gmail.com', 'user123', '1992-03-20', N'Đà Nẵng', N'KhachHang'),
 (N'Phạm Thị D', N'Nữ', '0934567890', 'user3@gmail.com', 'user123', '1998-04-10', N'Cần Thơ', N'KhachHang'),
@@ -900,48 +900,57 @@ go
 
 
 --=============================================== Start insert Đơn hàng ===============================================
--- Đơn hàng 1: Người dùng IDND = 2 (Trần Thị B)
-INSERT INTO tblDonHang (IDND, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
-VALUES (2, N'Hồ Chí Minh', 25000000, N'Giao nhanh trong ngày', N'Đang chờ xử lý', 50000);
+-- Đơn hàng 1: Người dùng IDND = 2 (Giả sử tên Nguyễn Văn B)
+INSERT INTO tblDonHang (IDND, TenNguoiNhan, SDTNguoiNhan, EmailNguoiNhan, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
+VALUES (2, N'Nguyễn Văn B', '0909123456', 'nguyenvanb@gmail.com', N'Hồ Chí Minh', 25000000, N'Giao nhanh trong ngày', N'Đang chờ xử lý', 50000);
+
 DECLARE @MaDH1 INT = SCOPE_IDENTITY();
 INSERT INTO tblChiTietDH (MaDH, IDSP, GiaBan, SoLuong)
 VALUES 
 (@MaDH1, 1, 15000000, 1),
 (@MaDH1, 2, 10000000, 1);
-go
+GO
+
 -- Đơn hàng 2: Người dùng IDND = 3 (Lê Văn C)
-INSERT INTO tblDonHang (IDND, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
-VALUES (3, N'Đà Nẵng', 32000000, N'Liên hệ trước khi giao', N'Đang chờ xử lý', 70000);
+INSERT INTO tblDonHang (IDND, TenNguoiNhan, SDTNguoiNhan, EmailNguoiNhan, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
+VALUES (3, N'Lê Văn C', '0912345678', 'levanc@gmail.com', N'Đà Nẵng', 32000000, N'Liên hệ trước khi giao', N'Đang chờ xử lý', 70000);
+
 DECLARE @MaDH2 INT = SCOPE_IDENTITY();
 INSERT INTO tblChiTietDH (MaDH, IDSP, GiaBan, SoLuong)
 VALUES 
 (@MaDH2, 3, 16000000, 1),
 (@MaDH2, 4, 16000000, 1);
-go
+GO
+
 -- Đơn hàng 3: Người dùng IDND = 4 (Phạm Thị D)
-INSERT INTO tblDonHang (IDND, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
-VALUES (4, N'Cần Thơ', 18000000, N'Giao giờ hành chính', N'Đang chờ xử lý', 60000);
+INSERT INTO tblDonHang (IDND, TenNguoiNhan, SDTNguoiNhan, EmailNguoiNhan, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
+VALUES (4, N'Phạm Thị D', '0923456789', 'phamthid@gmail.com', N'Cần Thơ', 18000000, N'Giao giờ hành chính', N'Đang chờ xử lý', 60000);
+
 DECLARE @MaDH3 INT = SCOPE_IDENTITY();
 INSERT INTO tblChiTietDH (MaDH, IDSP, GiaBan, SoLuong)
 VALUES 
 (@MaDH3, 5, 18000000, 1);
-go
+GO
+
 -- Đơn hàng 4: Người dùng IDND = 5 (Hoàng Văn E)
-INSERT INTO tblDonHang (IDND, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
-VALUES (5, N'Hải Phòng', 36000000, N'Giao tận nơi, gọi trước', N'Đang chờ xử lý', 80000);
+INSERT INTO tblDonHang (IDND, TenNguoiNhan, SDTNguoiNhan, EmailNguoiNhan, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
+VALUES (5, N'Hoàng Văn E', '0934567890', 'hoangvane@gmail.com', N'Hải Phòng', 36000000, N'Giao tận nơi, gọi trước', N'Đang chờ xử lý', 80000);
+
 DECLARE @MaDH4 INT = SCOPE_IDENTITY();
 INSERT INTO tblChiTietDH (MaDH, IDSP, GiaBan, SoLuong)
 VALUES 
 (@MaDH4, 6, 18000000, 2);
-go
+GO
+
 -- Đơn hàng 5: Người dùng IDND = 6 (Đỗ Thị F)
-INSERT INTO tblDonHang (IDND, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
-VALUES (6, N'Bình Dương', 20000000, N'Giao buổi tối', N'Đang chờ xử lý', 50000);
+INSERT INTO tblDonHang (IDND, TenNguoiNhan, SDTNguoiNhan, EmailNguoiNhan, DiaChiGiaoHang, TongTien, GhiChu, TrangThaiDH, PhiVanChuyen)
+VALUES (6, N'Đỗ Thị F', '0945678901', 'dothif@gmail.com', N'Bình Dương', 20000000, N'Giao buổi tối', N'Đang chờ xử lý', 50000);
+
 DECLARE @MaDH5 INT = SCOPE_IDENTITY();
 INSERT INTO tblChiTietDH (MaDH, IDSP, GiaBan, SoLuong)
 VALUES 
 (@MaDH5, 7, 20000000, 1);
-go
+GO
 --=============================================== End insert Đơn hàng ===============================================
 
 --=============================================== Start insert Thanh toán ===============================================
