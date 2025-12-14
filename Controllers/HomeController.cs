@@ -20,13 +20,13 @@ namespace Web_Ban_Laptop.Controllers
             var noiBat =
                 (from dg in db.tblDanhGias
                  where dg.SoSao >= 4
-                 group dg by dg.IDSP into g
+                 group dg by dg.IDSP into g // tới bước này mới chỉ là nhóm đánh giá chưa phải sản phẩm
                  select g.FirstOrDefault().tblSanPham)
                 .Distinct()
                 .ToList();
 
-            // ===================== SẢN PHẨM MỚI (3 NGÀY) =====================
-            DateTime threeDaysAgo = DateTime.Now.AddDays(-3);
+            // ===================== SẢN PHẨM MỚI (7 NGÀY) =====================
+            DateTime threeDaysAgo = DateTime.Now.AddDays(-7);
 
             var sanPhamMoi =
                 (from dg in db.tblDanhGias
@@ -48,8 +48,30 @@ namespace Web_Ban_Laptop.Controllers
 
             return View();
         }
+        // =================== TRANG ĐƠN HÀNG ===================
+        // Action hiển thị lịch sử đơn hàng
+        public ActionResult TrangDonHang()
+        {
+            // 1. Kiểm tra đăng nhập
+            if (Session["User"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
+            // 2. Lấy User ID từ Session
+            // (Giả sử bạn lưu đối tượng User trong Session["User"])
+            var user = Session["User"] as tblNguoiDung;
+            int userId = user.IDND;
 
+            // 3. Lấy danh sách đơn hàng của User đó
+            // Sắp xếp: Đơn mới nhất lên đầu (OrderByDescending)
+            var listDonHang = db.tblDonHangs
+                                .Where(dh => dh.IDND == userId)
+                                .OrderByDescending(dh => dh.NgayDH)
+                                .ToList();
+
+            return View(listDonHang);
+        }
 
 
 
@@ -227,33 +249,89 @@ namespace Web_Ban_Laptop.Controllers
         // =================== CHI TIẾT SẢN PHẨM ===================
         public ActionResult Detail(int id)
         {
-            tblSanPham sp = db.tblSanPhams.FirstOrDefault(x => x.IDSP == id);
+            var sp = db.tblSanPhams.Find(id);
+            if (sp == null) return HttpNotFound();
 
-            if (sp == null)
-                return HttpNotFound();
-
-            // Sản phẩm liên quan
-            var splq = db.tblSanPhams
-                         .Where(x => x.MaTH == sp.MaTH && x.IDSP != sp.IDSP)
-                         .ToList();
-
-            ViewBag.splq = splq;
-
-            // Lấy danh sách đánh giá của sản phẩm, sắp xếp theo số sao giảm dần rồi theo ngày
-            var reviews = db.tblDanhGias
-                            .Where(dg => dg.IDSP == id)
-                            .OrderByDescending(dg => dg.SoSao)
-                            .ThenByDescending(dg => dg.NgayDanhGia)
-                            .ToList();
-
+            // --- LOGIC CŨ (Giữ nguyên) ---
+            var reviews = db.tblDanhGias.Where(x => x.IDSP == id).OrderByDescending(x => x.NgayDanhGia).ToList();
             ViewBag.Reviews = reviews;
+            ViewBag.ReviewCount = reviews.Count;
+            ViewBag.AvgRating = reviews.Any() ? reviews.Average(x => x.SoSao) : 0;
 
-            int reviewCount = reviews.Count;
-            double avg = reviewCount > 0 ? reviews.Average(dg => (double)(dg.SoSao ?? 0)) : 0;
-            ViewBag.ReviewCount = reviewCount;
-            ViewBag.AvgRating = Math.Round(avg, 1);
+            // --- LOGIC MỚI: KIỂM TRA QUYỀN ĐÁNH GIÁ ---
+            bool canReview = false;
+            string reviewMessage = "";
+
+            if (Session["User"] != null)
+            {
+                var user = Session["User"] as tblNguoiDung;
+                int userId = user.IDND;
+
+                // a. Kiểm tra xem đã mua sản phẩm này chưa? 
+                // (Join bảng DonHang và ChiTietDH)
+                bool hasBought = (from dh in db.tblDonHangs
+                                  join ct in db.tblChiTietDHs on dh.MaDH equals ct.MaDH
+                                  where dh.IDND == userId && ct.IDSP == id
+                                  select dh).Any();
+
+                // b. Kiểm tra xem đã đánh giá sản phẩm này chưa? (Tránh spam 1 người đánh giá nhiều lần)
+                bool hasReviewed = db.tblDanhGias.Any(dg => dg.IDND == userId && dg.IDSP == id);
+
+                if (!hasBought)
+                {
+                    reviewMessage = "Bạn cần mua sản phẩm này để viết đánh giá.";
+                }
+                else if (hasReviewed)
+                {
+                    reviewMessage = "Bạn đã đánh giá sản phẩm này rồi.";
+                }
+                else
+                {
+                    canReview = true; // Đủ điều kiện: Đã mua + Chưa đánh giá
+                }
+            }
+            else
+            {
+                reviewMessage = "Vui lòng đăng nhập để viết đánh giá.";
+            }
+
+            ViewBag.CanReview = canReview;
+            ViewBag.ReviewMessage = reviewMessage;
 
             return View(sp);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddReview(int id, int rating, string comment)
+        {
+            if (Session["User"] == null) return RedirectToAction("Login", "Account");
+
+            var user = Session["User"] as tblNguoiDung;
+
+            // Kiểm tra lại lần nữa ở Server cho chắc chắn
+            bool hasReviewed = db.tblDanhGias.Any(dg => dg.IDND == user.IDND && dg.IDSP == id);
+            if (hasReviewed) return RedirectToAction("Detail", new { id = id });
+
+            try
+            {
+                var review = new tblDanhGia();
+                review.IDSP = id;
+                review.IDND = user.IDND;
+                review.TenNguoiDG = user.HoTen; // Lấy tên từ tài khoản
+                review.SoSao = rating;
+                review.BinhLuan = comment;
+                review.NgayDanhGia = DateTime.Now;
+
+                db.tblDanhGias.Add(review);
+                db.SaveChanges();
+            }
+            catch
+            {
+                // Ghi log lỗi nếu cần
+            }
+
+            return RedirectToAction("Detail", new { id = id });
         }
 
         // =================== PARTIAL VIEW TÌM KIẾM NÂNG CAO ===================
@@ -280,5 +358,6 @@ namespace Web_Ban_Laptop.Controllers
 
             return HttpNotFound();
         }
+
     }
 }

@@ -1,0 +1,225 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblDonHang>
+
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* CSS riêng cho trang đơn hàng để giống ảnh mẫu */
+    .order-card {
+        background: #fff;
+        border: 1px solid #e1e1e1;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        overflow: hidden;
+    }
+
+    .order-header {
+        background-color: #fff;
+        padding: 15px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    /* Badge trạng thái */
+    .status-badge {
+        font-size: 0.8rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+
+    .status-pending {
+        background-color: #fff3cd; /* Màu vàng nhạt */
+        color: #856404;
+    }
+
+    .status-processed {
+        background-color: #d4edda; /* Màu xanh nhạt */
+        color: #155724;
+    }
+
+    /* Danh sách sản phẩm */
+    .order-body {
+        padding: 0;
+    }
+
+    .product-item {
+        display: flex;
+        padding: 15px 20px;
+        border-bottom: 1px solid #f9f9f9;
+        align-items: center;
+    }
+
+    .product-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #eee;
+        margin-right: 15px;
+    }
+
+    .product-info {
+        flex-grow: 1;
+    }
+
+    .product-price {
+        font-weight: bold;
+        color: #dc3545; /* Màu đỏ cho giá */
+    }
+
+    /* Thông tin người nhận */
+    .order-receiver-info {
+        padding: 15px 20px;
+        background-color: #fcfcfc;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    /* Tổng tiền */
+    .order-footer {
+        padding: 15px 20px;
+        background-color: #fff;
+        text-align: right;
+    }
+
+    .total-label {
+        color: #666;
+        margin-right: 10px;
+    }
+
+    .total-price {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #dc3545;
+    }
+
+    /* Nút hành động (nếu có) */
+    .btn-action {
+        border: 1px solid #ddd;
+        background: #fff;
+        font-size: 0.85rem;
+        padding: 5px 15px;
+        border-radius: 4px;
+        transition: all 0.2s;
+        text-decoration: none;
+        color: #333;
+    }
+
+        .btn-action:hover {
+            background: #f8f9fa;
+            border-color: #ccc;
+        }
+
+</style>
+
+<div class="container my-5">
+    <h4 class="mb-4 fw-bold">Lịch sử đơn hàng</h4>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center py-5">
+            <img src="~/Content/Icons/ICON_cart.png" style="width:50px; opacity:0.5; margin-bottom:15px" />
+            <p>Bạn chưa có đơn hàng nào.</p>
+            <a href="@Url.Action("TrangChu", "Home")" class="btn btn-primary mt-2">Mua sắm ngay</a>
+        </div>
+    }
+    else
+    {
+        foreach (var donHang in Model)
+        {
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="d-flex align-items-center mb-1">
+                            <strong>Mã đơn hàng: #@donHang.MaDH</strong>
+
+                            @if (donHang.TrangThaiDH == "Đã xử lý")
+                            {
+                                <span class="status-badge status-processed">Đã xử lý</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-pending">Đang chờ xử lý</span>
+                            }
+                        </div>
+                        <div class="text-muted small">
+                            Ngày đặt: @donHang.NgayDH.ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                        <div class="text-muted small">
+                            Phương thức thanh toán: Thanh toán khi nhận hàng
+                        </div>
+                    </div>
+
+                    @if (donHang.TrangThaiDH != "Đã xử lý")
+                    {
+                        <a href="#" class="btn-action-cancel">Hủy đơn hàng</a>
+                    }
+                </div>
+
+                <div class="order-body">
+                    @if (donHang.tblChiTietDHs != null)
+                    {
+                        foreach (var chiTiet in donHang.tblChiTietDHs)
+                        {
+                            var sanPham = chiTiet.tblSanPham;
+                            <div class="product-item">
+                                <img src="@Url.Content("~/Content/AnhDaiDien/" + (sanPham?.AnhDaiDienSP ?? "no-image.jpg"))"
+                                     alt="@(sanPham?.TenSP)" class="product-img" onerror="this.src='https://via.placeholder.com/80'" />
+
+                                <div class="product-info">
+                                    <h6 class="mb-1 fw-bold">@(sanPham?.TenSP ?? "Sản phẩm không tồn tại")</h6>
+                                    <div class="small text-muted">Số lượng: @chiTiet.SoLuong</div>
+                                    <div class="small text-muted">Đơn giá: @string.Format("{0:N0}", chiTiet.GiaBan) ₫</div>
+                                </div>
+
+                                <div class="product-price">
+                                    @string.Format("{0:N0}", chiTiet.SoLuong * chiTiet.GiaBan) ₫
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="order-receiver-info">
+                    <div class="fw-bold text-dark mb-1">Thông tin nhận hàng:</div>
+                    <div>Họ tên: @donHang.TenNguoiNhan</div>
+                    <div>SĐT: @donHang.SDTNguoiNhan</div>
+                    <div>Địa chỉ: @donHang.DiaChiGiaoHang</div>
+                    <div>Ghi chú: @donHang.GhiChu</div>
+                </div>
+
+                <div class="order-footer">
+                    @{
+                        decimal tongTien = 0;
+                        if (donHang.tblChiTietDHs != null)
+                        {
+                            // Lưu ý: Database của bạn dùng cột 'GiaBan' trong tblChiTietDH, không phải 'DonGia'
+                            tongTien = donHang.tblChiTietDHs.Sum(c => (c.GiaBan) * (c.SoLuong));
+                        }
+                    }
+                    <div class="mb-1">
+                        <span class="total-label">Tạm tính:</span>
+                        <span>@string.Format("{0:N0}", tongTien) ₫</span>
+                    </div>
+                    <div class="mb-1">
+                        <span class="total-label">Phí vận chuyển:</span>
+                        <span class="text-success">@(donHang.PhiVanChuyen > 0 ? string.Format("{0:N0} ₫", donHang.PhiVanChuyen) : "Miễn phí")</span>
+                    </div>
+                    <div>
+                        <span class="total-label fw-bold text-dark">Tổng cộng:</span>
+                        <span class="total-price">@string.Format("{0:N0}", tongTien + (donHang.PhiVanChuyen ?? 0)) ₫</span>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

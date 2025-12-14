@@ -4,6 +4,8 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using Web_Ban_Laptop.Models;
+using System.IO;
+using System.Web.Script.Serialization;
 
 namespace Web_Ban_Laptop.Controllers
 {
@@ -148,5 +150,88 @@ namespace Web_Ban_Laptop.Controllers
             var users = db.tblNguoiDungs.Where(u => u.HoTen.ToLower().Contains(Ten.ToLower())).ToList();
             return View("TrangChu", users);
         }
+        //================== QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
+        public ActionResult TrangThuongHieu()
+        {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+
+            // 1. Đọc dữ liệu Quốc gia từ file JSON
+            string path = Server.MapPath("~/Content/Data/countries.json"); // Đường dẫn file
+            if (System.IO.File.Exists(path))
+            {
+                string jsonContent = System.IO.File.ReadAllText(path);
+
+                // Chuyển JSON thành List<string>
+                JavaScriptSerializer js = new JavaScriptSerializer();
+                List<string> countries = js.Deserialize<List<string>>(jsonContent);
+
+                ViewBag.ListQuocGia = countries; // Gửi sang View
+            }
+            else
+            {
+                ViewBag.ListQuocGia = new List<string>(); // Tránh lỗi null nếu quên tạo file
+            }
+
+            // 2. Lấy danh sách thương hiệu như cũ
+            var thuonghieu = db.tblThuongHieux.ToList();
+            return View(thuonghieu);
+        }
+
+        [HttpPost]
+        public ActionResult CreateThuongHieu(string TenTH, string MoTa, string QuocGia)
+        {
+            try
+            {
+                var newTH = new tblThuongHieu();
+                newTH.TenTH = TenTH;
+                newTH.QuocGia = QuocGia;
+                newTH.MoTa = MoTa;
+
+                db.tblThuongHieux.Add(newTH);
+                db.SaveChanges();
+
+                return RedirectToAction("TrangThuongHieu"); // Load lại trang để thấy danh mục mới
+            }
+            catch
+            {
+                // Xử lý lỗi nếu cần
+                return RedirectToAction("TrangThuongHieu");
+            }
+        }
+
+        [HttpPost]
+        public ActionResult EditThuongHieu(tblThuongHieu th)
+        {
+            try
+            {
+                var item = db.tblThuongHieux.Find(th.MaTH);
+                if (item != null)
+                {
+                    item.TenTH = th.TenTH;
+                    item.QuocGia = th.QuocGia;
+                    item.MoTa = th.MoTa;
+                    db.SaveChanges();
+                }
+                return RedirectToAction("TrangThuongHieu");
+            }
+            catch { return RedirectToAction("TrangThuongHieu"); }
+        }
+
+        [HttpPost]
+        public ActionResult DeleteThuongHieu(int id)
+        {
+            try
+            {
+                var item = db.tblThuongHieux.Find(id);
+                if (item != null)
+                {
+                    db.tblThuongHieux.Remove(item);
+                    db.SaveChanges();
+                }
+                return RedirectToAction("TrangThuongHieu");
+            }
+            catch { return RedirectToAction("TrangThuongHieu"); }
+        }
+        //================== Kết thúc QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
     }
 }

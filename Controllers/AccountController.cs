@@ -193,7 +193,18 @@ namespace Web_Ban_Laptop.Controllers
             }
         }
 
+        // Kiểm tra email tồn tại (Dùng cho AJAX)
+        [HttpPost]
+        public JsonResult CheckEmailAvailability(string email)
+        {
+            // Tìm xem có ai dùng email này chưa (chuyển về chữ thường để so sánh chính xác)
+            var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email.ToLower() == email.ToLower());
 
+            // Nếu user != null nghĩa là đã tồn tại -> isTaken = true
+            bool isTaken = (user != null);
+
+            return Json(new { isTaken = isTaken });
+        }
 
 
 
@@ -314,6 +325,67 @@ namespace Web_Ban_Laptop.Controllers
         }
 
 
+        // =================== HẾT PHẦN QUẢN LÝ TÀI KHOẢN ==================
+
+        // =================== THÔNG TIN NGƯỜI DÙNG ==================
+        // GET: Hiển thị trang hồ sơ
+        public ActionResult Profiles()
+        {
+            if (Session["User"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            // Lấy thông tin user từ Session
+            var userSession = Session["User"] as tblNguoiDung;
+            var user = db.tblNguoiDungs.Find(userSession.IDND);
+
+            // --- TÍNH TOÁN THỐNG KÊ (Cho phần 3 ô màu) ---
+            // 1. Tổng đơn hàng
+            int totalOrders = db.tblDonHangs.Count(d => d.IDND == user.IDND);
+
+            // 2. Tổng chi tiêu (Chỉ tính đơn đã thanh toán hoặc đã xử lý tùy logic của bạn)
+            decimal totalSpent = db.tblDonHangs
+                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Đã xử lý") // Ví dụ logic
+                .Sum(d => d.TongTien) ?? 0;
+
+            // 3. Chi tiêu năm nay
+            decimal yearSpent = db.tblDonHangs
+                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Đã xử lý" && d.NgayDH.Year == System.DateTime.Now.Year)
+                .Sum(d => d.TongTien) ?? 0;
+
+            ViewBag.TotalOrders = totalOrders;
+            ViewBag.TotalSpent = totalSpent;
+            ViewBag.YearSpent = yearSpent;
+
+            return View(user);
+        }
+
+        // POST: Cập nhật thông tin
+        [HttpPost]
+        public ActionResult UpdateProfile(tblNguoiDung updatedUser)
+        {
+            var user = db.tblNguoiDungs.Find(updatedUser.IDND);
+            if (user != null)
+            {
+                user.HoTen = updatedUser.HoTen;
+                user.SDT = updatedUser.SDT; // Sửa lại tên cột cho khớp DB của bạn (SDT hay SoDienThoai)
+                user.DiaChi = updatedUser.DiaChi;
+                user.GioiTinh = updatedUser.GioiTinh;
+                user.NgaySinh = updatedUser.NgaySinh;
+                // Không cho sửa Email để đảm bảo an toàn tài khoản
+
+                db.SaveChanges();
+
+                // Cập nhật lại Session
+                Session["User"] = user;
+                Session["HoTen"] = user.HoTen;
+
+                TempData["Success"] = "Cập nhật thông tin thành công!";
+            }
+            return RedirectToAction("Profiles");
+        }
+        // =================== HẾT PHẦN THÔNG TIN NGƯỜI DÙNG ==================
 
     }
 

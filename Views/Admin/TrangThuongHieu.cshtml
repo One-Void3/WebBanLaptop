@@ -1,0 +1,369 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblThuongHieu>
+@{
+    ViewBag.Title = "Quản lý Thương hiệu";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    /* (CSS Modal Overlay & Box giữ nguyên như phần Tạo mới) */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+        .modal-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+    .modal-box {
+        background-color: #fff;
+        width: 500px;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        position: relative;
+        transform: translateY(-20px);
+        transition: transform 0.3s ease;
+    }
+
+    .modal-overlay.show .modal-box {
+        transform: translateY(0);
+    }
+
+    /* Header & Form Elements */
+    .modal-header {
+        margin-bottom: 20px;
+    }
+
+    .modal-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    .modal-subtitle {
+        color: #666;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .btn-close-modal {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #999;
+        cursor: pointer;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .form-control-modal {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s;
+    }
+
+        .form-control-modal:focus {
+            border-color: #2563eb;
+            outline: none;
+        }
+
+    /* Readonly style cho View Modal */
+    .form-control-plaintext {
+        border: none;
+        padding: 0;
+        font-size: 1rem;
+        color: #333;
+    }
+
+    /* Footer Buttons */
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .btn-modal {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-cancel {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        color: #333;
+    }
+
+    .btn-submit {
+        background-color: #2563eb;
+        color: white;
+    }
+    /* Xanh Create/Edit */
+    .btn-delete {
+        background-color: #dc2626;
+        color: white;
+    }
+    /* Đỏ Delete */
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Thương hiệu của sản phẩm</h1>
+        <p>Quản lý các thương hiệu của hệ thống.</p>
+    </div>
+    <button class="btn-create" onclick="openModal('createModal')">
+        <i class="fas fa-plus"></i> Tạo mới
+    </button>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Mã thương hiệu</th>
+                <th>Tên thương hiệu</th>
+                <th>Quốc gia</th>
+                <th>Mô tả</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>#@item.MaTH</td>
+                    <td>@item.TenTH</td>
+                    <td>@item.QuocGia</td>
+                    <td>@item.MoTa</td>
+                    <td>
+                        <div class="actions">
+                            <button class="action-btn" onclick="openViewModal('@item.MaTH', '@item.TenTH', '@item.QuocGia', '@(item.MoTa ?? "")')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+
+                            <button class="action-btn edit" onclick="openEditModal('@item.MaTH', '@item.TenTH', '@item.QuocGia', '@(item.MoTa ?? "")')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+
+                            <button class="action-btn delete" onclick="openDeleteModal('@item.MaTH', '@item.TenTH')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="modal-overlay" id="createModal">
+    <div class="modal-box">
+        <button class="btn-close-modal" onclick="closeModal('createModal')">&times;</button>
+        <div class="modal-header">
+            <h3 class="modal-title">Tạo Danh mục mới</h3>
+            <p class="modal-subtitle">Nhập thông tin thương hiệu mới</p>
+        </div>
+        @using (Html.BeginForm("CreateThuongHieu", "Admin", FormMethod.Post))
+        {
+            <div class="form-group">
+                <label class="form-label">Tên thương hiệu</label>
+                <input type="text" name="TenTH" class="form-control-modal" placeholder="Nhập tên thương hiệu" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Quốc gia</label>
+                <select name="QuocGia" id="editNation" class="form-control-modal" required>
+                    <option value="">-- Chọn quốc gia --</option>
+
+                    @if (ViewBag.ListQuocGia != null)
+                    {
+                        foreach (var country in ViewBag.ListQuocGia)
+                        {
+                            <option value="@country">@country</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mô tả</label>
+                <textarea name="MoTa" class="form-control-modal" rows="3" placeholder="Nhập mô tả thương hiệu"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal btn-cancel" onclick="closeModal('createModal')">Hủy</button>
+                <button type="submit" class="btn-modal btn-submit">Tạo mới</button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal-overlay" id="viewModal">
+    <div class="modal-box">
+        <button class="btn-close-modal" onclick="closeModal('viewModal')">&times;</button>
+        <div class="modal-header">
+            <h3 class="modal-title">Chi tiết thương hiệu</h3>
+            <p class="modal-subtitle" id="viewSubTitle">Thông tin chi tiết</p>
+        </div>
+
+        <div class="form-group row mb-2">
+            <label class="col-sm-3 text-muted">ID:</label>
+            <div class="col-sm-9 fw-bold" id="viewID"></div>
+        </div>
+        <div class="form-group row mb-2">
+            <label class="col-sm-3 text-muted">Tên thương hiệu:</label>
+            <div class="col-sm-9" id="viewName"></div>
+        </div>
+        <div class="form-group row mb-2">
+            <label class="col-sm-3 text-muted">Quốc gia:</label>
+            <div class="col-sm-9" id="viewNation"></div>
+        </div>
+        <div class="form-group row">
+            <label class="col-sm-3 text-muted">Mô tả:</label>
+            <div class="col-sm-9" id="viewDesc"></div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-modal btn-cancel" onclick="closeModal('viewModal')">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+        <button class="btn-close-modal" onclick="closeModal('editModal')">&times;</button>
+        <div class="modal-header">
+            <h3 class="modal-title">Chỉnh sửa Thương hiệu</h3>
+            <p class="modal-subtitle">Cập nhật thông tin thương hiệu</p>
+        </div>
+        @using (Html.BeginForm("EditThuongHieu", "Admin", FormMethod.Post))
+        {
+            <input type="hidden" name="MaTH" id="editID" />
+
+            <div class="form-group">
+                <label class="form-label">Tên Thương hiệu</label>
+                <input type="text" name="TenTH" id="editName" class="form-control-modal" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Quốc gia</label>
+                <select name="QuocGia" id="editNation" class="form-control-modal" required>
+                    <option value="">-- Chọn quốc gia --</option>
+
+                    @if (ViewBag.ListQuocGia != null)
+                    {
+                        foreach (var country in ViewBag.ListQuocGia)
+                        {
+                            <option value="@country">@country</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mô tả</label>
+                <textarea name="MoTa" id="editDesc" class="form-control-modal" rows="3"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal btn-cancel" onclick="closeModal('editModal')">Hủy</button>
+                <button type="submit" class="btn-modal btn-submit" style="background-color: #059669;">Lưu thay đổi</button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-box">
+        <button class="btn-close-modal" onclick="closeModal('deleteModal')">&times;</button>
+        <div class="modal-header">
+            <h3 class="modal-title text-danger">Xác nhận xóa danh mục</h3>
+        </div>
+        <p>Bạn có chắc chắn muốn xóa danh mục <strong id="deleteName"></strong> không? Hành động này không thể hoàn tác.</p>
+
+        @using (Html.BeginForm("DeleteThuongHieu", "Admin", FormMethod.Post))
+        {
+            <input type="hidden" name="id" id="deleteID" />
+            <div class="modal-footer">
+                <button type="button" class="btn-modal btn-cancel" onclick="closeModal('deleteModal')">Hủy</button>
+                <button type="submit" class="btn-modal btn-delete">Xóa</button>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Hàm chung để đóng/mở
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
+    }
+
+    // 1. Xử lý nút XEM (Thêm tham số nation)
+    function openViewModal(id, name, nation, desc) {
+        document.getElementById('viewSubTitle').innerText = "Thông tin chi tiết #" + id;
+        document.getElementById('viewID').innerText = "#" + id;
+        document.getElementById('viewName').innerText = name;
+
+        // Sửa lại ID cho đúng với HTML đã sửa ở bước 2
+        document.getElementById('viewNation').innerText = nation;
+
+        document.getElementById('viewDesc').innerText = desc;
+        openModal('viewModal');
+    }
+
+    // 2. Xử lý nút SỬA (Thêm tham số nation)
+    function openEditModal(id, name, nation, desc) {
+        document.getElementById('editID').value = id;
+        document.getElementById('editName').value = name;
+
+        // Điền dữ liệu Quốc gia vào ô input mới tạo ở bước 3
+        document.getElementById('editNation').value = nation;
+
+        document.getElementById('editDesc').value = desc;
+        openModal('editModal');
+    }
+
+    // 3. Xử lý nút XÓA
+    function openDeleteModal(id, name) {
+        document.getElementById('deleteID').value = id;
+        document.getElementById('deleteName').innerText = name;
+        openModal('deleteModal');
+    }
+
+    // Đóng modal khi click ra ngoài
+    window.onclick = function (event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            event.target.classList.remove('show');
+        }
+    }
+</script>

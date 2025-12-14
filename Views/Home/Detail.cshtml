@@ -1,7 +1,7 @@
 ﻿@model tblSanPham
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-    ViewBag.Title = Model?.TenSP ?? "Chi ti?t s?n ph?m";
+    ViewBag.Title = Model?.TenSP ?? "Chi tiết sản phẩm";
     var reviews = ViewBag.Reviews as List<tblDanhGia>;
     var avg = ViewBag.AvgRating ?? 0;
     var reviewCount = ViewBag.ReviewCount ?? 0;
@@ -38,7 +38,58 @@
         </div>
 
         <hr />
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-white fw-bold">Viết đánh giá của bạn</div>
+            <div class="card-body">
+                @if (ViewBag.CanReview == true)
+                {
+                    using (Html.BeginForm("AddReview", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.IDSP" />
 
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Bạn cảm thấy sản phẩm thế nào?</label>
+                            <div class="rating-select">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" value="5" id="r5" checked>
+                                    <label class="form-check-label text-warning" for="r5">5 <i class="bi bi-star-fill"></i> (Tuyệt vời)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" value="4" id="r4">
+                                    <label class="form-check-label text-warning" for="r4">4 <i class="bi bi-star-fill"></i> (Tốt)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" value="3" id="r3">
+                                    <label class="form-check-label text-warning" for="r3">3 <i class="bi bi-star-fill"></i> (Bình thường)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" value="3" id="r3">
+                                    <label class="form-check-label text-warning" for="r2">2 <i class="bi bi-star-fill"></i> (Tệ)</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" value="3" id="r3">
+                                    <label class="form-check-label text-warning" for="r1">1 <i class="bi bi-star-fill"></i> (Tệ vl)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <textarea name="comment" class="form-control" rows="3" placeholder="Hãy chia sẻ trải nghiệm của bạn về sản phẩm này..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-sm">Gửi đánh giá</button>
+                    }
+                }
+                else
+                {
+                    // Nếu không được đánh giá thì hiện lý do
+                    <div class="alert alert-secondary mb-0 small">
+                        <i class="bi bi-info-circle me-1"></i> @ViewBag.ReviewMessage
+                    </div>
+                }
+            </div>
+        </div>
         <div class="card p-3">
             <h5>Các đánh giá</h5>
             <div class="mb-3">

@@ -1,0 +1,268 @@
+﻿@model Web_Ban_Laptop.tblNguoiDung
+
+@{
+    ViewBag.Title = "Thông tin tài khoản";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* CSS tùy chỉnh cho giống ảnh mẫu */
+    .profile-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .profile-header-card {
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .avatar-circle {
+        width: 60px;
+        height: 60px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        font-weight: bold;
+        color: #adb5bd;
+        margin-right: 15px;
+    }
+
+    .content-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    /* Style cho Input khi ở chế độ Readonly (giống ảnh xám xám) */
+    .form-control:disabled, .form-control[readonly] {
+        background-color: #f3f4f6;
+        border: none;
+        opacity: 1;
+        color: #555;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .input-icon {
+        margin-right: 8px;
+    }
+
+    /* Style cho 3 ô thống kê */
+    .stat-card {
+        border-radius: 12px;
+        padding: 20px;
+        color: white;
+        height: 140px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-blue {
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+    }
+
+    .stat-teal {
+        background: linear-gradient(135deg, #0d9488, #14b8a6);
+    }
+
+    .stat-purple {
+        background: linear-gradient(135deg, #9333ea, #a855f7);
+    }
+
+    .stat-icon-circle {
+        width: 40px;
+        height: 40px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        text-align: right;
+    }
+
+    /* Hiệu ứng mờ mờ ở nền */
+    .stat-bg-icon {
+        position: absolute;
+        right: -10px;
+        bottom: -10px;
+        font-size: 6rem;
+        opacity: 0.1;
+        transform: rotate(-15deg);
+    }
+</style>
+
+<div class="container profile-container my-5">
+
+    <div class="profile-header-card justify-content-between">
+        <div class="d-flex align-items-center">
+            <div class="avatar-circle">
+                @Model.HoTen.Substring(0, 1).ToUpper()
+            </div>
+            <div>
+                <h4 class="mb-0 fw-bold">@Model.HoTen</h4>
+                <small class="text-muted"><i class="fas fa-calendar-alt"></i> Tham gia từ 13/12/2025</small>
+            </div>
+        </div>
+        <a href="@Url.Action("Logout", "Account")" class="btn btn-outline-dark btn-sm px-3">
+            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+        </a>
+    </div>
+
+    @using (Html.BeginForm("UpdateProfile", "Account", FormMethod.Post, new { id = "profileForm" }))
+    {
+        @Html.HiddenFor(m => m.IDND)
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1">Thông tin cá nhân</h5>
+                    <small class="text-muted">Quản lý thông tin tài khoản của bạn</small>
+                </div>
+                <div id="viewButtons">
+                    <button type="button" class="btn btn-outline-dark btn-sm px-3" onclick="enableEdit()">
+                        <i class="fas fa-pen"></i> Chỉnh sửa
+                    </button>
+                </div>
+                <div id="editButtons" style="display:none;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-2" onclick="cancelEdit()">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn btn-success btn-sm px-3" style="background-color: #037a66; border:none">
+                        <i class="fas fa-check"></i> Lưu
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-user input-icon"></i>Họ và tên</label>
+                    @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-envelope input-icon"></i>Email</label>
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @readonly = "readonly", @style = "background-color: #f3f4f6;" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-phone input-icon"></i>Số điện thoại</label>
+                    @Html.TextBoxFor(m => m.SDT, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-map-marker-alt input-icon"></i>Địa chỉ</label>
+                    @Html.TextBoxFor(m => m.DiaChi, new { @class = "form-control", @readonly = "readonly" })
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-birthday-cake input-icon"></i>Ngày sinh</label>
+                    <input type="date" name="NgaySinh" class="form-control" readonly="readonly"
+                           value="@(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("yyyy-MM-dd") : "")" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fas fa-venus-mars input-icon"></i>Giới tính</label>
+                    <input type="text" id="genderText" class="form-control" readonly value="@Model.GioiTinh" />
+
+                    <select name="GioiTinh" id="genderSelect" class="form-control" style="display:none">
+                        <option value="Nam" @(Model.GioiTinh == "Nam" ? "selected" : "")>Nam</option>
+                        <option value="Nữ" @(Model.GioiTinh == "Nữ" ? "selected" : "")>Nữ</option>
+                        <option value="Khác" @(Model.GioiTinh == "Khác" ? "selected" : "")>Khác</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="content-card">
+        <div class="mb-4">
+            <h5 class="fw-bold mb-1">Thống kê đơn hàng</h5>
+            <small class="text-muted">Xem thông tin về đơn hàng của bạn</small>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="stat-card stat-blue">
+                    <div class="stat-icon-circle"><i class="fas fa-shopping-bag"></i></div>
+                    <div>
+                        <div class="stat-value">@ViewBag.TotalOrders</div>
+                        <div class="small opacity-75 text-end">đơn hàng</div>
+                    </div>
+                    <div class="fw-bold mt-auto">Tổng đơn hàng</div>
+                    <i class="fas fa-shopping-bag stat-bg-icon"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card stat-teal">
+                    <div class="stat-icon-circle"><i class="fas fa-wallet"></i></div>
+                    <div>
+                        <div class="stat-value">@String.Format("{0:0.#}M", ViewBag.TotalSpent / 1000000m)</div>
+                        <div class="small opacity-75 text-end">VNĐ</div>
+                    </div>
+                    <div class="fw-bold mt-auto">Tổng chi tiêu</div>
+                    <i class="fas fa-wallet stat-bg-icon"></i>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card stat-purple">
+                    <div class="stat-icon-circle"><i class="fas fa-chart-line"></i></div>
+                    <div>
+                        <div class="stat-value">@String.Format("{0:0.#}M", ViewBag.YearSpent / 1000000m)</div>
+                        <div class="small opacity-75 text-end">VNĐ</div>
+                    </div>
+                    <div class="fw-bold mt-auto">Chi tiêu năm @DateTime.Now.Year</div>
+                    <i class="fas fa-chart-line stat-bg-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function enableEdit() {
+        // 1. Ẩn nút Chỉnh sửa, hiện nút Lưu/Hủy
+        document.getElementById('viewButtons').style.display = 'none';
+        document.getElementById('editButtons').style.display = 'block';
+
+        // 2. Bỏ thuộc tính readonly cho các input (trừ Email)
+        var inputs = document.querySelectorAll('#profileForm input:not([name="Email"])');
+        inputs.forEach(input => {
+            input.removeAttribute('readonly');
+        });
+
+        // 3. Xử lý riêng Dropdown Giới tính
+        document.getElementById('genderText').style.display = 'none';
+        document.getElementById('genderSelect').style.display = 'block';
+    }
+
+    function cancelEdit() {
+        // Load lại trang để hủy bỏ thay đổi
+        location.reload();
+    }
+</script>
+

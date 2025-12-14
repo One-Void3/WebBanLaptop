@@ -202,3 +202,12 @@
         color: #d1f7f0; /* Màu xanh nhạt khi hover */
     }
 /* End css của footer trang chủ */
+
+/* Thêm class active để giữ trạng thái focus */
+.menu-link.active {
+    background-color: rgba(3, 122, 102, 0.1) !important; /* Màu xanh chủ đạo */
+    
+    font-weight: bold;
+    border-left: 4px solid #f9a328; /* (Tùy chọn) Thêm viền cam bên trái cho nổi bật */
+    padding-left: 12px; /* Cân chỉnh lại padding do thêm viền */
+}

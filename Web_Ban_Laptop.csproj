@@ -367,6 +367,7 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Content\Data\data.json" />
+    <Content Include="Content\Data\countries.json" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -423,6 +424,9 @@
     <Content Include="SQL_QL_Laptop.edmx.diagram">
       <DependentUpon>SQL_QL_Laptop.edmx</DependentUpon>
     </Content>
+    <Content Include="Views\Home\TrangDonHang.cshtml" />
+    <Content Include="Views\Admin\TrangThuongHieu.cshtml" />
+    <Content Include="Views\Account\Profiles.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
