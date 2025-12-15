@@ -262,3 +262,18 @@ C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Lap
 C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Auth.xml
 C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Core.pdb
 C:\Users\chita\OneDrive\Documents\My_nam_ is_T\Mon-hoc\web_mvc\DoAnMonHoc\QL_Laptop\Web_Ban_Laptop\bin\Google.Apis.Core.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Auth.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Core.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Net.Http.Formatting.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Web.Http.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Web.Http.WebHost.dll
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.pdb
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Auth.pdb
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Auth.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Core.pdb
+D:\LTW\DoAnLtw\WebBanLaptop\bin\Google.Apis.Core.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Net.Http.Formatting.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Web.Http.xml
+D:\LTW\DoAnLtw\WebBanLaptop\bin\System.Web.Http.WebHost.xml

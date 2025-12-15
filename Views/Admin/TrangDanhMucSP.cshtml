@@ -147,7 +147,14 @@
         <i class="fas fa-plus"></i> Tạo mới
     </button>
 </div>
+@using (Html.BeginForm("TimDanhMuc", "Admin", FormMethod.Get))
+{
+    <div class="search-box">
+        <input type="text" name="keyword" class="search-input" placeholder="Search everything">
+        <button class="btn-search">Search</button>
+    </div>
 
+}
 <div class="table-wrapper">
     <table>
         <thead>

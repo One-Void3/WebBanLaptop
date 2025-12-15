@@ -1,6 +1,6 @@
 ﻿
-use QL_LapTop
-go
+--use QL_LapTop
+--go
 
 INSERT INTO dbo.tblNguoiDung (HoTen, GioiTinh, SDT, Email, MatKhau, NgaySinh, DiaChi, VaiTro)
 VALUES 
@@ -15,6 +15,8 @@ VALUES
 (N'Bùi Văn I', N'Nam', '0989012345', 'user8@gmail.com', 'user123', '1997-09-05', N'Nam Định', N'KhachHang'),
 (N'Tạ Thị K', N'Nữ', '0990123456', 'user9@gmail.com', 'user123', '1999-10-22', N'Nghệ An', N'KhachHang');
 go
+
+
 
 INSERT INTO tblDanhMuc (TenDM, MoTa)
 VALUES 

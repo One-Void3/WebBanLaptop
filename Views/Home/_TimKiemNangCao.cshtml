@@ -1,4 +1,4 @@
-﻿@using (Html.BeginForm("TimKiemNangCao","Home", FormMethod.Post))
+﻿@using (Html.BeginForm("TimKiemNangCao", "Home", FormMethod.Post))
 {
     <div>
         <input name="price" type="radio" value="all" id="all" class="favv">  <label for="0">Tất cả mức giá</label>
@@ -24,11 +24,42 @@
     <div>
         <input name="price" type="radio" value="5" id="5">  <label for="5">40000000 trở lên</label>
     </div>
-    <div>
-        @Html.DropDownList("DanhMuc", ViewBag.ListDanhMuc as SelectList, "--Chọn danh mục--", new { @class = "form-select" })
+    @*<div>
+            @Html.DropDownList("DanhMuc", ViewBag.ListDanhMuc as SelectList, "--Chọn danh mục--", new { @class = "form-select" })
+        </div>
+        <div>
+            @Html.DropDownList("ThuongHieu", ViewBag.ListThuongHieu as SelectList, "--Chọn thương hiệu--", new { @class = "form-select" })
+        </div>*@
+    <div class="filter-group">
+        <h4>Danh Mục</h4>
+        @if (ViewBag.ListDanhMuc != null)
+        {
+            foreach (var item in ViewBag.ListDanhMuc as SelectList)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="DanhMucs" value="@item.Value" id="dm_@item.Value">
+                    <label class="form-check-label" for="dm_@item.Value">
+                        @item.Text
+                    </label>
+                </div>
+            }
+        }
     </div>
-    <div>
-        @Html.DropDownList("ThuongHieu", ViewBag.ListThuongHieu as SelectList, "--Chọn thương hiệu--", new { @class = "form-select" })
+
+    <div class="filter-group">
+        <h4>Thương Hiệu</h4>
+        @if (ViewBag.ListThuongHieu != null)
+        {
+            foreach (var item in ViewBag.ListThuongHieu as SelectList)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="ThuongHieus" value="@item.Value" id="th_@item.Value">
+                    <label class="form-check-label" for="th_@item.Value">
+                        @item.Text
+                    </label>
+                </div>
+            }
+        }
     </div>
     <div>Sắp xếp</div>
     <div>
