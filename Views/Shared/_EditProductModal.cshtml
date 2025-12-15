@@ -1,0 +1,453 @@
+﻿@model Web_Ban_Laptop.tblSanPham
+
+<style>
+    .modal-dialog {
+        max-width: 900px;
+    }
+
+    .form-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+        .form-section h6 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-weight: 600;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+
+    .image-list {
+        margin-top: 10px;
+    }
+
+    .image-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+        align-items: center;
+        background: white;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+    }
+
+    .image-preview {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 5px;
+        border: 2px solid #3498db;
+    }
+
+    .image-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .btn-remove-image {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .btn-add-image {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+        .btn-add-image:hover {
+            background: #2980b9;
+        }
+
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .upload-area {
+        border: 2px dashed #3498db;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        background: #f8f9fa;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+        .upload-area:hover {
+            background: #e8f4f8;
+            border-color: #2980b9;
+        }
+
+        .upload-area i {
+            font-size: 48px;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+
+    .main-image-preview {
+        width: 100%;
+        max-width: 300px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-top: 10px;
+        display: none;
+        border: 2px solid #3498db;
+    }
+</style>
+
+<div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <h5 class="modal-title">
+        <i class="fas fa-laptop"></i> Tạo sản phẩm mới
+    </h5>
+    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<form id="formCreateProduct">
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+
+        <!-- PHẦN 1: THÔNG TIN CƠ BẢN -->
+        <div class="form-section">
+            <h6><i class="fas fa-info-circle"></i> Thông tin cơ bản</h6>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Danh mục sản phẩm (*)</label>
+                    <div class="checkbox-group">
+                        @foreach (var dm in ViewBag.ListDanhMuc as List<Web_Ban_Laptop.tblDanhMuc>)
+                        {
+                            <div class="checkbox-item">
+                                <input type="checkbox" name="DanhMucIds" value="@dm.MaDM" id="dm_@dm.MaDM" />
+                                <label for="dm_@dm.MaDM" style="margin: 0;">@dm.TenDM</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Thương hiệu (*)</label>
+                    @Html.DropDownList("MaTH", null, "-- Chọn thương hiệu --", new { @class = "form-control", @required = "required" })
+                </div>
+
+                <div class="col-md-12 form-group">
+                    <label>Tên sản phẩm (*)</label>
+                    @Html.TextBoxFor(m => m.TenSP, new { @class = "form-control", @placeholder = "VD: Dell XPS 15", @required = "required" })
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Giá (VNĐ) (*)</label>
+                    @Html.TextBoxFor(m => m.Gia, new { @class = "form-control", @type = "number", @placeholder = "25000000", @required = "required" })
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Giảm giá (VNĐ)</label>
+                    @Html.TextBoxFor(m => m.GiamGia, new { @class = "form-control", @type = "number", @placeholder = "0", @value = "0" })
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Số lượng tồn kho (*)</label>
+                    @Html.TextBoxFor(m => m.SoLuongTonKho, new { @class = "form-control", @type = "number", @placeholder = "10", @value = "10" })
+                </div>
+            </div>
+        </div>
+
+        <!-- PHẦN 2: HÌNH ẢNH -->
+        <div class="form-section">
+            <h6><i class="fas fa-image"></i> Hình ảnh</h6>
+
+            <!-- Ảnh đại diện -->
+            <div class="form-group">
+                <label>Ảnh đại diện (*)</label>
+                <div class="upload-area" onclick="document.getElementById('mainImageInput').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click để chọn ảnh đại diện từ máy tính</p>
+                    <small class="text-muted">Hỗ trợ: JPG, PNG, GIF, WEBP (Tối đa 5MB)</small>
+                </div>
+                <input type="file" id="mainImageInput" accept="image/*" style="display: none;" />
+                <input type="hidden" name="AnhDaiDienSP" id="mainImageFileName" />
+                <img id="mainImagePreview" class="main-image-preview" />
+            </div>
+
+            <!-- Danh sách hình ảnh sản phẩm -->
+            <div class="form-group">
+                <label>Danh sách hình ảnh sản phẩm</label>
+                <div class="upload-area" onclick="document.getElementById('multipleImageInput').click()">
+                    <i class="fas fa-images"></i>
+                    <p>Click để chọn nhiều ảnh từ máy tính</p>
+                    <small class="text-muted">Có thể chọn nhiều ảnh cùng lúc</small>
+                </div>
+                <input type="file" id="multipleImageInput" accept="image/*" multiple style="display: none;" />
+
+                <div id="imageList" class="image-list mt-3">
+                    <!-- Danh sách ảnh sẽ hiển thị ở đây -->
+                </div>
+                <small class="text-muted d-block mt-2">
+                    <i class="fas fa-info-circle"></i> Đã thêm <span id="imageCount">0</span> hình ảnh
+                </small>
+            </div>
+        </div>
+
+        <!-- PHẦN 3: ĐẶC ĐIỂM NỔI BẬT -->
+        <div class="form-section">
+            <h6><i class="fas fa-star"></i> Đặc điểm nổi bật</h6>
+            <div class="form-group">
+                @Html.TextAreaFor(m => m.DacDiemNoiBat, new { @class = "form-control", @rows = "3", @placeholder = "Nhập các đặc điểm nổi bật của sản phẩm" })
+            </div>
+        </div>
+
+        <!-- PHẦN 4: CẤU HÌNH PHẦN CỨNG -->
+        <div class="form-section">
+            <h6><i class="fas fa-microchip"></i> Cấu hình phần cứng</h6>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Loại CPU</label>
+                    @Html.TextBoxFor(m => m.LoaiCPU, new { @class = "form-control", @placeholder = "VD: Intel Core i7-13700H" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Card đồ họa</label>
+                    @Html.TextBoxFor(m => m.CardDoHoa, new { @class = "form-control", @placeholder = "VD: NVIDIA RTX 4060" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Loại RAM</label>
+                    @Html.TextBoxFor(m => m.LoaiRAM, new { @class = "form-control", @placeholder = "VD: DDR5" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Dung lượng RAM</label>
+                    @Html.TextBoxFor(m => m.DungLuongRAM, new { @class = "form-control", @placeholder = "VD: 16GB" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Số khe RAM</label>
+                    @Html.TextBoxFor(m => m.SoKheRAM, new { @class = "form-control", @placeholder = "VD: 2" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Ổ cứng</label>
+                    @Html.TextBoxFor(m => m.OCung, new { @class = "form-control", @placeholder = "VD: 512GB SSD NVMe" })
+                </div>
+            </div>
+        </div>
+
+        <!-- PHẦN 5: MÀN HÌNH -->
+        <div class="form-section">
+            <h6><i class="fas fa-desktop"></i> Màn hình</h6>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label>Kích thước màn hình</label>
+                    @Html.TextBoxFor(m => m.KichThuocManHinh, new { @class = "form-control", @placeholder = "VD: 15.6 inch" })
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Độ phân giải</label>
+                    @Html.TextBoxFor(m => m.DoPhanGiaiManHinh, new { @class = "form-control", @placeholder = "VD: 1920x1080 FHD" })
+                </div>
+
+                <div class="col-md-4 form-group">
+                    <label>Công nghệ màn hình</label>
+                    @Html.TextBoxFor(m => m.CongNgheManHinh, new { @class = "form-control", @placeholder = "VD: IPS, 144Hz" })
+                </div>
+            </div>
+        </div>
+
+        <!-- PHẦN 6: PIN & HỆ ĐIỀU HÀNH -->
+        <div class="form-section">
+            <h6><i class="fas fa-battery-full"></i> Pin & Hệ điều hành</h6>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label>Pin</label>
+                    @Html.TextBoxFor(m => m.Pin, new { @class = "form-control", @placeholder = "VD: 6-cell, 86Wh" })
+                </div>
+
+                <div class="col-md-6 form-group">
+                    <label>Hệ điều hành</label>
+                    @Html.TextBoxFor(m => m.HeDieuHanh, new { @class = "form-control", @placeholder = "VD: Windows 11 Home" })
+                </div>
+            </div>
+        </div>
+
+        <!-- PHẦN 7: CỔNG GIAO TIẾP -->
+        <div class="form-section">
+            <h6><i class="fas fa-plug"></i> Cổng giao tiếp</h6>
+            <div class="form-group">
+                @Html.TextAreaFor(m => m.CongGiaoTiep, new { @class = "form-control", @rows = "3", @placeholder = "VD: 2x USB 3.2, 1x USB-C Thunderbolt 4, HDMI 2.1, Jack 3.5mm" })
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+            <i class="fas fa-times"></i> Hủy
+        </button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Tạo mới
+        </button>
+    </div>
+</form>
+
+<script>
+    var uploadedImages = []; // Mảng lưu tên file đã upload
+
+    // ============== UPLOAD ẢNH ĐẠI DIỆN ==============
+    $('#mainImageInput').on('change', function(e) {
+        var file = e.target.files[0];
+        if (file) {
+            uploadSingleImage(file, function(fileName) {
+                // Lưu tên file vào hidden input
+                $('#mainImageFileName').val(fileName);
+
+                // Hiển thị preview
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#mainImagePreview').attr('src', e.target.result).show();
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+    });
+
+    // ============== UPLOAD NHIỀU ẢNH ==============
+    $('#multipleImageInput').on('change', function(e) {
+        var files = e.target.files;
+
+        if (files.length > 0) {
+            // Upload từng file
+            Array.from(files).forEach(function(file) {
+                uploadSingleImage(file, function(fileName) {
+                    // Thêm vào mảng
+                    uploadedImages.push(fileName);
+
+                    // Hiển thị preview
+                    addImagePreview(file, fileName);
+                    updateImageCount();
+                });
+            });
+        }
+
+        // Reset input để có thể chọn lại
+        this.value = '';
+    });
+
+    // Hàm upload 1 ảnh lên server
+    function uploadSingleImage(file, callback) {
+        var formData = new FormData();
+        formData.append('file', file);
+
+        $.ajax({
+            url: '/Admin/UploadImage',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    callback(response.fileName);
+                } else {
+                    alert('Lỗi upload: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('Đã xảy ra lỗi khi upload ảnh!');
+            }
+        });
+    }
+
+    // Hiển thị preview ảnh đã upload
+    function addImagePreview(file, fileName) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var html = `
+                <div class="image-item" data-filename="${fileName}">
+                    <img src="${e.target.result}" class="image-preview" />
+                    <div class="image-info">
+                        <strong>${file.name}</strong>
+                        <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
+                    </div>
+                    <button type="button" class="btn-remove-image" onclick="removeImage(this, '${fileName}')">
+                        <i class="fas fa-trash"></i> Xóa
+                    </button>
+                </div>
+            `;
+            $('#imageList').append(html);
+        }
+        reader.readAsDataURL(file);
+    }
+
+    // Xóa ảnh
+    function removeImage(btn, fileName) {
+        // Xóa khỏi mảng
+        uploadedImages = uploadedImages.filter(function(name) {
+            return name !== fileName;
+        });
+
+        // Xóa khỏi giao diện
+        $(btn).closest('.image-item').remove();
+        updateImageCount();
+    }
+
+    // Cập nhật số lượng ảnh
+    function updateImageCount() {
+        $('#imageCount').text(uploadedImages.length);
+    }
+
+    // ============== SUBMIT FORM ==============
+    $('#formCreateProduct').on('submit', function(e) {
+        e.preventDefault();
+
+        // Thêm các tên file ảnh vào form
+        uploadedImages.forEach(function(fileName) {
+            $(this).append('<input type="hidden" name="HinhAnhUrls" value="' + fileName + '" />');
+        }.bind(this));
+
+        var formData = $(this).serialize();
+
+        $.ajax({
+            url: '/Admin/CreateProduct',
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if (response.success) {
+                    alert('Tạo sản phẩm thành công!');
+                    location.reload();
+                } else {
+                    alert('Lỗi: ' + response.message);
+                }
+            },
+            error: function() {
+                alert('Đã xảy ra lỗi khi tạo sản phẩm!');
+            }
+        });
+    });
+
+    // Khởi tạo
+    $(document).ready(function() {
+        updateImageCount();
+    });
+</script>

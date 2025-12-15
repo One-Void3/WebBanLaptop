@@ -1,0 +1,77 @@
+﻿@using Web_Ban_Laptop.Models
+@model tblNguoiDung
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold">Chi tiết người dùng</h5>
+                    <p class="text-muted mb-0" style="font-size: 13px;">Thông tin chi tiết của người dùng #@Model.IDND</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="$('#detailsModal').modal('hide');"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="d-flex align-items-center mb-4 mt-2 p-3 bg-light rounded-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3"
+                         style="width: 50px; height: 50px; background-color: #6c757d; font-size: 20px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">@Model.HoTen</h6>
+                        <small class="text-primary">@Model.VaiTro</small>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">ID:</div>
+                    <div class="col-8 fw-bold">#@Model.IDND</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Họ và tên:</div>
+                    <div class="col-8">@Model.HoTen</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Email:</div>
+                    <div class="col-8">@Model.Email</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Số điện thoại:</div>
+                    <div class="col-8">@(string.IsNullOrEmpty(Model.SDT) ? "Chưa cập nhật" : Model.SDT)</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Ngày sinh:</div>
+                    <div class="col-8">
+                        @(Model.NgaySinh.HasValue ? Model.NgaySinh.Value.ToString("dd/MM/yyyy") : "Chưa cập nhật")
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Giới tính:</div>
+                    <div class="col-8">@Model.GioiTinh</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Địa chỉ:</div>
+                    <div class="col-8">@(string.IsNullOrEmpty(Model.DiaChi) ? "Chưa cập nhật" : Model.DiaChi)</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 text-muted">Cấp độ:</div>
+                    <div class="col-8 fw-bold text-success">@Model.VaiTro</div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="$('#detailsModal').modal('hide');">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+

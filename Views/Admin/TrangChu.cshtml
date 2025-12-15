@@ -1,33 +1,29 @@
 ﻿@model IEnumerable<Web_Ban_Laptop.tblNguoiDung>
 @{
-    ViewBag.Title = "nguoidung";
+    ViewBag.Title = "Quản lý người dùng";
     Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
 }
 
-
-<!-- Header -->
 <div class="content-header">
     <div class="page-info">
         <h1>Tài khoản người dùng</h1>
         <p>Xem, tạo, sửa, xóa, quản lý tài khoản người dùng</p>
     </div>
-    <button class="btn-create">
+
+    <button class="btn-create" onclick="openCreateModal()">
         <i class="fas fa-plus"></i>
         Tạo mới
     </button>
 </div>
 
-<!-- Search -->
 @using (Html.BeginForm("TimNguoiDungTheoTen", "Admin", FormMethod.Get))
 {
     <div class="search-box">
         <input type="text" name="Ten" class="search-input" placeholder="Search everything">
         <button class="btn-search">Search</button>
     </div>
-
 }
 
-<!-- Table -->
 <div class="table-wrapper">
     <table>
         <thead>
@@ -56,13 +52,13 @@
                     <td>@user.VaiTro</td>
                     <td>
                         <div class="actions">
-                            <button class="action-btn">
+                            <button class="action-btn" onclick="openDetailsModal(@user.IDND)">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="action-btn edit">
+                            <button class="action-btn edit" onclick="openEditModal(@user.IDND)">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="action-btn delete">
+                            <button class="action-btn delete" onclick="openDeleteModal(@user.IDND)">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -72,3 +68,100 @@
         </tbody>
     </table>
 </div>
+
+<div id="modal-container"></div>
+
+@section Scripts {
+    <script>
+        // --- 1. CHỨC NĂNG TẠO MỚI (Create) ---
+        function openCreateModal() {
+            $.get("/Admin/CreateUser", function (data) {
+                $("#modal-container").html(data);
+                var myModalEl = document.getElementById('createModal');
+                var modal = new bootstrap.Modal(myModalEl);
+                modal.show();
+            });
+        }
+
+        function submitCreateForm() {
+            var form = $("#createForm");
+            $.ajax({
+                type: "POST",
+                url: "/Admin/CreateUser",
+                data: form.serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        $("#modal-container").html(response);
+                        var myModalEl = document.getElementById('createModal');
+                        var modal = new bootstrap.Modal(myModalEl);
+                        modal.show();
+                    }
+                }
+            });
+        }
+
+        // --- 2. CHỨC NĂNG XEM CHI TIẾT (Details) - Đây là cái bạn đang thiếu ---
+        function openDetailsModal(id) {
+            $.get("/Admin/Details/" + id, function (data) {
+                $("#modal-container").html(data);
+                var myModalEl = document.getElementById('detailsModal');
+                var modal = new bootstrap.Modal(myModalEl);
+                modal.show();
+            });
+        }
+
+        // --- 3. CHỨC NĂNG SỬA (Edit) ---
+        function openEditModal(id) {
+            $.get("/Admin/EditUser/" + id, function (data) {
+                $("#modal-container").html(data);
+                var myModalEl = document.getElementById('editModal');
+                var modal = new bootstrap.Modal(myModalEl);
+                modal.show();
+            });
+        }
+
+        function submitEditForm() {
+            var form = $("#editForm");
+            $.ajax({
+                type: "POST",
+                url: "/Admin/EditUser",
+                data: form.serialize(),
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        $("#modal-container").html(response);
+                        var myModalEl = document.getElementById('editModal');
+                        var modal = new bootstrap.Modal(myModalEl);
+                        modal.show();
+                    }
+                },
+                error: function () {
+                    alert("Lỗi cập nhật dữ liệu!");
+                }
+            });
+        }
+
+        // --- 4. CHỨC NĂNG XÓA (Delete) ---
+        function openDeleteModal(id) {
+            $.get("/Admin/DeleteUser/" + id, function (data) {
+                $("#modal-container").html(data);
+                var myModalEl = document.getElementById('deleteModal');
+                var modal = new bootstrap.Modal(myModalEl);
+                modal.show();
+            });
+        }
+
+        function submitDeleteUser(id) {
+            $.post("/Admin/DeleteUserConfirm/" + id, function (response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    alert("Lỗi: " + response.message);
+                }
+            });
+        }
+    </script>
+}

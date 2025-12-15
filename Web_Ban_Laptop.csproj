@@ -427,6 +427,15 @@
     <Content Include="Views\Home\TrangDonHang.cshtml" />
     <Content Include="Views\Admin\TrangThuongHieu.cshtml" />
     <Content Include="Views\Account\Profiles.cshtml" />
+    <Content Include="Views\Shared\_CreateUserModal.cshtml" />
+    <Content Include="Views\Shared\_DeleteUserModal.cshtml" />
+    <Content Include="Views\Shared\_EditUserModal.cshtml" />
+    <Content Include="Views\Shared\_UserDetailsModal.cshtml" />
+    <Content Include="Views\Admin\TrangSanPham.cshtml" />
+    <Content Include="Views\Shared\_CreateProductModal.cshtml" />
+    <Content Include="Views\Shared\_ProductDetailsModal.cshtml" />
+    <Content Include="Views\Shared\_EditProductModal.cshtml" />
+    <Content Include="Views\Shared\_DeleteProductModal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
