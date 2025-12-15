@@ -398,8 +398,9 @@ namespace Web_Ban_Laptop.Controllers
 
         // ================== UPLOAD HÌNH ẢNH ==================
 
+        // [POST] /Admin/UploadImage
         [HttpPost]
-        public ActionResult UploadImage(HttpPostedFileBase file)
+        public ActionResult UploadImage(HttpPostedFileBase file, string type) // <-- Thêm tham số 'type'
         {
             try
             {
@@ -414,17 +415,27 @@ namespace Web_Ban_Laptop.Controllers
                         return Json(new { success = false, message = "Chỉ chấp nhận file ảnh (jpg, png, gif, webp)" });
                     }
 
-                    // 2. Kiểm tra kích thước file (tối đa 5MB)
+                    // 2. Kiểm tra kích thước (Max 5MB)
                     if (file.ContentLength > 5 * 1024 * 1024)
                     {
                         return Json(new { success = false, message = "Kích thước file không được vượt quá 5MB" });
                     }
 
-                    // 3. Tạo tên file unique (tránh trùng lặp)
-                    var fileName = Guid.NewGuid().ToString() + fileExtension;
+                    // 3. XỬ LÝ ĐƯỜNG DẪN DỰA VÀO LOẠI ẢNH (QUAN TRỌNG)
+                    string folderName = "";
 
-                    // 4. Đường dẫn lưu file
-                    var uploadPath = Server.MapPath("~/Content/AnhDaiDien/");
+                    // Nếu type gửi lên là "related" thì lưu vào AnhLienQuan, ngược lại là AnhDaiDien
+                    if (type == "related")
+                    {
+                        folderName = "~/Content/AnhLienQuan/";
+                    }
+                    else
+                    {
+                        folderName = "~/Content/AnhDaiDien/";
+                    }
+
+                    // Tạo đường dẫn vật lý
+                    var uploadPath = Server.MapPath(folderName);
 
                     // Tạo thư mục nếu chưa tồn tại
                     if (!Directory.Exists(uploadPath))
@@ -432,17 +443,20 @@ namespace Web_Ban_Laptop.Controllers
                         Directory.CreateDirectory(uploadPath);
                     }
 
+                    // 4. Tạo tên file ngẫu nhiên
+                    var fileName = Guid.NewGuid().ToString() + fileExtension;
                     var filePath = Path.Combine(uploadPath, fileName);
 
                     // 5. Lưu file
                     file.SaveAs(filePath);
 
-                    // 6. Trả về tên file để lưu vào database
+                    // 6. Trả về kết quả
                     return Json(new
                     {
                         success = true,
                         fileName = fileName,
-                        fileUrl = "/Content/AnhDaiDien/" + fileName
+                        // Trả về đường dẫn đúng để hiển thị preview ngay lập tức
+                        fileUrl = folderName.Replace("~", "") + fileName
                     });
                 }
 
@@ -453,7 +467,6 @@ namespace Web_Ban_Laptop.Controllers
                 return Json(new { success = false, message = "Lỗi upload: " + ex.Message });
             }
         }
-
         // ================== TẠO SẢN PHẨM MỚI (CẬP NHẬT) ==================
 
         [HttpPost]

@@ -315,11 +315,12 @@
 <script>
     var uploadedImages = []; // Mảng lưu tên file đã upload
 
-    // ============== UPLOAD ẢNH ĐẠI DIỆN ==============
+    // ============== 1. UPLOAD ẢNH ĐẠI DIỆN ==============
     $('#mainImageInput').on('change', function (e) {
         var file = e.target.files[0];
         if (file) {
-            uploadSingleImage(file, function (fileName) {
+            // <--- SỬA: Thêm tham số 'main' vào hàm
+            uploadSingleImage(file, 'main', function (fileName) {
                 // Lưu tên file vào hidden input
                 $('#mainImageFileName').val(fileName);
 
@@ -333,14 +334,15 @@
         }
     });
 
-    // ============== UPLOAD NHIỀU ẢNH ==============
+    // ============== 2. UPLOAD NHIỀU ẢNH (ẢNH LIÊN QUAN) ==============
     $('#multipleImageInput').on('change', function (e) {
         var files = e.target.files;
 
         if (files.length > 0) {
             // Upload từng file
             Array.from(files).forEach(function (file) {
-                uploadSingleImage(file, function (fileName) {
+                // <--- SỬA: Thêm tham số 'related' vào hàm
+                uploadSingleImage(file, 'related', function (fileName) {
                     // Thêm vào mảng
                     uploadedImages.push(fileName);
 
@@ -355,10 +357,14 @@
         this.value = '';
     });
 
-    // Hàm upload 1 ảnh lên server
-    function uploadSingleImage(file, callback) {
+    // ============== 3. HÀM UPLOAD (SỬA LOGIC GỬI AJAX) ==============
+    // <--- SỬA: Thêm tham số folderType vào định nghĩa hàm
+    function uploadSingleImage(file, folderType, callback) {
         var formData = new FormData();
         formData.append('file', file);
+
+        // <--- SỬA: Gửi thêm tham số type sang Controller
+        formData.append('type', folderType);
 
         $.ajax({
             url: '/Admin/UploadImage',
@@ -379,7 +385,7 @@
         });
     }
 
-    // Hiển thị preview ảnh đã upload
+    // Hiển thị preview ảnh đã upload (Giữ nguyên)
     function addImagePreview(file, fileName) {
         var reader = new FileReader();
         reader.onload = function (e) {
@@ -400,7 +406,7 @@
         reader.readAsDataURL(file);
     }
 
-    // Xóa ảnh
+    // Xóa ảnh (Giữ nguyên)
     function removeImage(btn, fileName) {
         // Xóa khỏi mảng
         uploadedImages = uploadedImages.filter(function (name) {
@@ -412,12 +418,12 @@
         updateImageCount();
     }
 
-    // Cập nhật số lượng ảnh
+    // Cập nhật số lượng ảnh (Giữ nguyên)
     function updateImageCount() {
         $('#imageCount').text(uploadedImages.length);
     }
 
-    // ============== SUBMIT FORM ==============
+    // ============== SUBMIT FORM (Giữ nguyên) ==============
     $('#formCreateProduct').on('submit', function (e) {
         e.preventDefault();
 
