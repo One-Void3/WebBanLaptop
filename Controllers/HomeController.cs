@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using Web_Ban_Laptop.Models;
 
 namespace Web_Ban_Laptop.Controllers
 {
@@ -153,97 +154,95 @@ namespace Web_Ban_Laptop.Controllers
         }
 
         // =================== TÌM KIẾM NÂNG CAO ===================
-        public ActionResult TimKiemNangCao(FormCollection collect)
+        // =================== PARTIAL VIEW TÌM KIẾM NÂNG CAO ===================
+        public ActionResult _TimKiemNangCao()
         {
-            string price = "all";
-            int danhMuc = -1;
-            int thuongHieu = -1;
-            string sort = "";
-          
-            if (!string.IsNullOrEmpty(collect["price"]))
-            {
-                price = collect["price"];
-            }
+            ViewBag.ListDanhMuc = new SelectList(db.tblDanhMucs.ToList(), "MaDM", "TenDM");
+            ViewBag.ListThuongHieu = new SelectList(db.tblThuongHieux.ToList(), "MaTH", "TenTH");
 
-            if (!string.IsNullOrEmpty(collect["DanhMuc"]))
-            {
-                danhMuc = Convert.ToInt32(collect["DanhMuc"]);
-            }
-            
+            return PartialView();
+        }
+        // Thuộc tính cần thiết cho form gửi lên
 
-            if (!string.IsNullOrEmpty(collect["ThuongHieu"]))
-            {
-                thuongHieu = Convert.ToInt32(collect["ThuongHieu"]);
-            }
-            if (!string.IsNullOrEmpty(collect["sort"]))
-            {
-                sort = collect["sort"];
-            }
+        [HttpPost]
+        public ActionResult TimKiemNangCao(AdvancedSearchViewModel searchModel)
+        {
+            // Khởi tạo truy vấn LINQ trên cơ sở dữ liệu
+            IQueryable<tblSanPham> query = db.tblSanPhams;
 
-            //string price = collect["price"];
-            //int danhMuc = Convert.ToInt32(collect["DanhMuc"]);
-            //int thuongHieu = Convert.ToInt32(collect["ThuongHieu"]);
-
-            List<tblSanPham> list = db.tblSanPhams.ToList();
-
+            // Khai báo min/max cho logic giá
             decimal min = 0, max = 0;
 
-            switch (price)
+            // 1. Lọc theo Khoảng Giá
+            if (!string.IsNullOrEmpty(searchModel.price))
             {
-                case "0": // Dưới 10 triệu
-                    min = 0; max = 10000000;
-                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
-                    break;
+                switch (searchModel.price)
+                {
+                    case "0": // Dưới 10 triệu
+                        min = 0; max = 10000000;
+                        query = query.Where(x => x.Gia >= min && x.Gia <= max);
+                        break;
 
-                case "1": // 10–20 triệu
-                    min = 10000000; max = 20000000;
-                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
-                    break;
+                    case "1": // 10–20 triệu
+                        min = 10000000; max = 20000000;
+                        query = query.Where(x => x.Gia >= min && x.Gia <= max);
+                        break;
 
-                case "2": // Trên 20 triệu
-                    min = 20000000;
-                    list = list.Where(x => x.Gia >= min).ToList();
-                    break;
-                case "3":
-                    min = 30000000; max = 40000000;
-                    list = list.Where(x => x.Gia >= min && x.Gia <= max).ToList();
-                    break;
-                case "4":
-                    min = 40000000;
-                    list = list.Where(x => x.Gia >= min).ToList();
-                    break;
-                case "all":
-                    list = db.tblSanPhams.ToList();
-                    break;
+                    case "2": // 20 triệu trở lên
+                        min = 20000000;
+                        query = query.Where(x => x.Gia >= min);
+                        break;
+
+                    // Thêm các khoảng giá bổ sung nếu cần, ví dụ:
+                    case "3":
+                        min = 30000000; max = 40000000;
+                        query = query.Where(x => x.Gia >= min && x.Gia <= max);
+                        break;
+
+                    case "4": // 40 triệu trở lên
+                        min = 40000000;
+                        query = query.Where(x => x.Gia >= min);
+                        break;
+                        // 'all' sẽ được bỏ qua, giữ nguyên query ban đầu
+                }
             }
 
-            // Lọc theo danh mục (nhiều-nhiều)
-            if (danhMuc != -1 && danhMuc > 0)
+            // 2. Lọc theo Nhiều Danh Mục (Many-to-Many - Checkboxes)
+            if (searchModel.DanhMucs != null && searchModel.DanhMucs.Length > 0)
             {
-                list = list
-                    .Where(sp => sp.tblSanPham_DanhMuc
-                    .Any(dm => dm.MaDM == danhMuc))
-                    .ToList();
+                // Lọc sản phẩm có ít nhất một MaDM nằm trong mảng DanhMucs được chọn
+                query = query.Where(sp => sp.tblSanPham_DanhMuc
+                                            .Any(dm => searchModel.DanhMucs.Contains(dm.MaDM)));
             }
 
-            // Lọc theo thương hiệu
-            if (thuongHieu !=-1 && thuongHieu> 0)
+            if (searchModel.ThuongHieus != null && searchModel.ThuongHieus.Length > 0)
             {
-                list = list.Where(x => x.MaTH == thuongHieu).ToList();
+                // Kiểm tra NULL: Chỉ chọn những sản phẩm có MaTH không NULL VÀ
+                // MaTH đó phải nằm trong danh sách ThuongHieus được chọn.
+                query = query.Where(sp => sp.MaTH.HasValue && searchModel.ThuongHieus.Contains(sp.MaTH.Value));
+
+                // Hoặc nếu MaTH là kiểu int (không Nullable), bạn chỉ cần:
+                // query = query.Where(sp => searchModel.ThuongHieus.Contains(sp.MaTH));
             }
 
-            if (sort == "asc")
+            // 4. Sắp xếp
+            if (!string.IsNullOrEmpty(searchModel.sort))
             {
-                list = list.OrderBy(x => x.Gia).ToList();
+                if (searchModel.sort == "asc")
+                {
+                    query = query.OrderBy(x => x.Gia);
+                }
+                else if (searchModel.sort == "desc")
+                {
+                    query = query.OrderByDescending(x => x.Gia);
+                }
             }
-            else if (sort == "desc")
-            {
-                list = list.OrderByDescending(x => x.Gia).ToList();
-            }
 
+            // Thực thi truy vấn và lấy kết quả cuối cùng
+            List<tblSanPham> listKetQua = query.ToList();
 
-
-            return View("TrangChu", list);
+            // Trả về View kết quả
+            return View("TrangChu", listKetQua);
         }
 
         // =================== CHI TIẾT SẢN PHẨM ===================
@@ -334,14 +333,7 @@ namespace Web_Ban_Laptop.Controllers
             return RedirectToAction("Detail", new { id = id });
         }
 
-        // =================== PARTIAL VIEW TÌM KIẾM NÂNG CAO ===================
-        public ActionResult _TimKiemNangCao()
-        {
-            ViewBag.ListDanhMuc = new SelectList(db.tblDanhMucs.ToList(), "MaDM", "TenDM");
-            ViewBag.ListThuongHieu = new SelectList(db.tblThuongHieux.ToList(), "MaTH", "TenTH");
-
-            return PartialView();
-        }
+       
         // =================== Drop Down dữ liệu của tỉnh thành quận huyện ===================
         public ActionResult GetDiaGioiHanhChinh()
         {
