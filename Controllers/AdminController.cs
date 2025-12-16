@@ -150,6 +150,25 @@ namespace Web_Ban_Laptop.Controllers
             var users = db.tblNguoiDungs.Where(u => u.HoTen.ToLower().Contains(Ten.ToLower())).ToList();
             return View("TrangChu", users);
         }
+        public ActionResult TimDanhMuc(string keyword)
+        {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+
+            var list = db.tblDanhMucs
+                         .Where(x => x.TenDM.ToLower().Contains(keyword.ToLower()))
+                         .ToList();
+
+            return View("TrangDanhMucSP", list);
+        }
+        public ActionResult TimThuongHieu(string keyword)
+        {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+            var list = db.tblThuongHieux
+                         .Where(x => x.TenTH.ToLower().Contains(keyword.ToLower()))
+                         .ToList();
+
+            return View("TrangThuongHieu", list);
+        }
         //================== QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
         public ActionResult TrangThuongHieu()
         {

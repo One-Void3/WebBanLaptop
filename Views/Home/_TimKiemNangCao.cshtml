@@ -1,42 +1,99 @@
-﻿@using (Html.BeginForm("TimKiemNangCao","Home", FormMethod.Post))
+﻿@using (Html.BeginForm("TimKiemNangCao", "Home", FormMethod.Post))
 {
-    <div>
-        <input name="price" type="radio" value="all" id="all" class="favv">  <label for="0">Tất cả mức giá</label>
-    </div>
-    <div>
-        <input name="price" type="radio" value="0" id="0" class="favv">  <label for="0">Dưới 10.000.000 </label>
-    </div>
-    <div>
-        <input name="price" type="radio" value="1" id="1">  <label for="1">10000000-20000000</label>
-    </div>
-    <div>
-        <input name="price" type="radio" value="2" id="2">  <label for="2">20000000 trở lên</label>
+    <div class="p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+            <h5 class="fw-bold m-0 text-dark">Tìm kiếm nâng cao</h5>
+            <button type="button" class="btn-close" id="btnCloseAdvSearch" aria-label="Close"></button>
+        </div>
 
-    </div>
-    <div>
-        <input name="price" type="radio" value="3" id="3">  <label for="3">20000000-30000000</label>
-    </div>
+        <div class="mb-4">
+            <h6 class="fw-bold text-primary mb-2">Khoảng giá</h6>
+            <div class="d-flex flex-column gap-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="all" id="price_all" checked>
+                    <label class="form-check-label" for="price_all">Tất cả mức giá</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="0" id="price_0">
+                    <label class="form-check-label" for="price_0">Dưới 10 triệu</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="1" id="price_1">
+                    <label class="form-check-label" for="price_1">10 - 20 triệu</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="2" id="price_2">
+                    <label class="form-check-label" for="price_2">20 - 30 triệu</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="3" id="price_3">
+                    <label class="form-check-label" for="price_3">30 - 40 triệu</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="price" value="4" id="price_4">
+                    <label class="form-check-label" for="price_4">Trên 40 triệu</label>
+                </div>
+            </div>
+        </div>
 
-    <div>
-        <input name="price" type="radio" value="4" id="4">  <label for="4">30000000-40000000</label>
-    </div>
+        <div class="row">
+            <div class="col-6">
+                <h6 class="fw-bold text-primary mb-2">Thương hiệu</h6>
+                <div style="max-height: 150px; overflow-y: auto;">
+                    @if (ViewBag.ListThuongHieu != null)
+                    {
+                        foreach (var item in ViewBag.ListThuongHieu as SelectList)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="ThuongHieus" value="@item.Value" id="th_@item.Value">
+                                <label class="form-check-label small" for="th_@item.Value">
+                                    @item.Text
+                                </label>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
 
-    <div>
-        <input name="price" type="radio" value="5" id="5">  <label for="5">40000000 trở lên</label>
+            <div class="col-6">
+                <h6 class="fw-bold text-primary mb-2">Danh mục</h6>
+                <div style="max-height: 150px; overflow-y: auto;">
+                    @if (ViewBag.ListDanhMuc != null)
+                    {
+                        foreach (var item in ViewBag.ListDanhMuc as SelectList)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="DanhMucs" value="@item.Value" id="dm_@item.Value">
+                                <label class="form-check-label small" for="dm_@item.Value">
+                                    @item.Text
+                                </label>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="mb-3">
+            <h6 class="fw-bold text-primary mb-2">Sắp xếp theo</h6>
+            <div class="d-flex gap-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sort" value="asc" id="sort_asc">
+                    <label class="form-check-label" for="sort_asc">Giá tăng dần</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="sort" value="desc" id="sort_desc">
+                    <label class="form-check-label" for="sort_desc">Giá giảm dần</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-grid mt-3">
+            <button class="btn text-white fw-bold" style="background-color: #037a66;" type="submit">
+                Áp dụng bộ lọc
+            </button>
+        </div>
     </div>
-    <div>
-        @Html.DropDownList("DanhMuc", ViewBag.ListDanhMuc as SelectList, "--Chọn danh mục--", new { @class = "form-select" })
-    </div>
-    <div>
-        @Html.DropDownList("ThuongHieu", ViewBag.ListThuongHieu as SelectList, "--Chọn thương hiệu--", new { @class = "form-select" })
-    </div>
-    <div>Sắp xếp</div>
-    <div>
-        <input name="sort" type="radio" value="asc" id="sort1">  <label for="sort1">Tăng dần</label>
-    </div>
-    <div>
-        <input name="sort" type="radio" value="desc" id="sort2">  <label for="sort2">Giảm dần</label>
-    </div>
-    <br />
-    <button class="btn" style="background-color: #04a68b ;color:white" type="submit">Tìm</button>
 }

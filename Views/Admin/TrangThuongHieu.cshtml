@@ -148,6 +148,15 @@
     </button>
 </div>
 
+@using (Html.BeginForm("TimThuongHieu", "Admin", FormMethod.Get))
+{
+    <div class="search-box">
+        <input type="text" name="keyword" class="search-input" placeholder="Search everything">
+        <button class="btn-search">Search</button>
+    </div>
+
+}
+
 <div class="table-wrapper">
     <table>
         <thead>

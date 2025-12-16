@@ -26,6 +26,35 @@
             font-size: 10px;
             font-weight: bold;
         }
+        /* CSS cho khung tìm kiếm nâng cao popup */
+        .search-container {
+            max-width: 600px; /* Điều chỉnh độ rộng thanh tìm kiếm */
+            width: 100%;
+        }
+
+        #advancedSearchPopup {
+            display: none; /* Ẩn mặc định */
+            position: absolute;
+            top: 110%; /* Hiển thị ngay bên dưới thanh tìm kiếm */
+            right: 0;
+            width: 350px; /* Độ rộng của popup giống ảnh mẫu */
+            background-color: white;
+            z-index: 1000; /* Nổi lên trên cùng */
+            border: 1px solid #ddd;
+            max-height: 80vh; /* Không cao quá màn hình */
+            overflow-y: auto; /* Cho phép cuộn nếu dài */
+        }
+
+            /* Mũi tên nhỏ chỉ lên (Optional - trang trí cho đẹp) */
+            #advancedSearchPopup::before {
+                content: "";
+                position: absolute;
+                top: -10px;
+                right: 15px;
+                border-width: 0 10px 10px 10px;
+                border-style: solid;
+                border-color: transparent transparent white transparent;
+            }
     </style>
 </head>
 <body>
@@ -47,13 +76,23 @@
                     <li class="nav-item"><a class="nav-link text-white" href="#">Giới thiệu</a></li>
                 </ul>
 
-                @using (Html.BeginForm("TimTheoTuKhoa", "Home", FormMethod.Post, new { @class = "search-wrapper d-flex align-items-center mx-auto", role = "search" }))
-                {
-                    <input class="form-control border-0 flex-grow-1" name="keyword" type="search" placeholder="Tìm kiếm..." aria-label="Search">
-                    <button class="btn btn-light px-3" type="submit">
-                        <img src="~/Content/Icons/ICON_search.png" alt="Search Icon" class="nav-icon">
+                <div class="search-container position-relative d-flex align-items-center mx-auto">
+                    @using (Html.BeginForm("TimTheoTuKhoa", "Home", FormMethod.Post, new { @class = "search-wrapper d-flex align-items-center flex-grow-1", role = "search" }))
+                    {
+                        <input class="form-control border-0 flex-grow-1" name="keyword" type="search" placeholder="Tìm kiếm..." aria-label="Search">
+                        <button class="btn btn-light px-3" type="submit">
+                            <img src="~/Content/Icons/ICON_search.png" alt="Search Icon" class="nav-icon">
+                        </button>
+                    }
+
+                    <button type="button" class="btn btn-light ms-2" id="btnAdvancedSearch" style="height: 40px; width: 40px; display: flex; align-items: center; justify-content: center;">
+                        <img src="~/Content/Icons/ICON_detail_list.png" alt="Advanced Search" style="width: 20px; height: 20px;">
                     </button>
-                }
+
+                    <div id="advancedSearchPopup" class="shadow rounded">
+                        @Html.Action("_TimKiemNangCao", "Home")
+                    </div>
+                </div>
 
             <div class="d-flex align-items-center gap-5 me-4">
                 <a href="@Url.Action("TrangDonHang","Home")" class="icon-hover"><img src="~/Content/Icons/ICON_product.png" alt="Package Icon" class="nav-icon-white"></a>
@@ -119,7 +158,7 @@
                     </ul>
                 </div>
 
-                @Html.Action("_TimKiemNangCao", "Home")
+
             </div>
 
             <div class="col-md-9">
@@ -177,27 +216,48 @@
         }
     </script>
     <script>
-    $(document).ready(function () {
-        // 1. Lấy đường dẫn hiện tại của trình duyệt (Bao gồm cả phần ?price=...)
-        // Ví dụ: /Home/TimTheoGia?price=1
-        var currentUrl = window.location.pathname + window.location.search;
+        $(document).ready(function () {
+            // 1. Lấy đường dẫn hiện tại của trình duyệt (Bao gồm cả phần ?price=...)
+            // Ví dụ: /Home/TimTheoGia?price=1
+            var currentUrl = window.location.pathname + window.location.search;
 
-        // 2. Duyệt qua tất cả các thẻ <a> có class "menu-link"
-        $('.menu-link').each(function () {
-            var linkHref = $(this).attr('href');
+            // 2. Duyệt qua tất cả các thẻ <a> có class "menu-link"
+            $('.menu-link').each(function () {
+                var linkHref = $(this).attr('href');
 
-            // 3. So sánh: Nếu link của menu giống hệt link hiện tại
-            if (linkHref && (linkHref === currentUrl || linkHref === decodeURIComponent(currentUrl))) {
+                // 3. So sánh: Nếu link của menu giống hệt link hiện tại
+                if (linkHref && (linkHref === currentUrl || linkHref === decodeURIComponent(currentUrl))) {
                 
-                // Thêm class active để đổi màu
-                $(this).addClass('active');
+                    // Thêm class active để đổi màu
+                    $(this).addClass('active');
 
-                // (Tùy chọn) Mở rộng menu cha nếu nó đang đóng (dùng cho menu đa cấp)
-                // $(this).closest('.collapse').addClass('show'); 
-            }
+                    // (Tùy chọn) Mở rộng menu cha nếu nó đang đóng (dùng cho menu đa cấp)
+                    // $(this).closest('.collapse').addClass('show'); 
+                }
+            });
         });
-    });
-</script>
+    </script>
+    <script>
+        $(document).ready(function () {
+            // Bắt sự kiện click vào nút lọc
+            $("#btnAdvancedSearch").click(function (e) {
+                e.stopPropagation(); // Ngăn sự kiện lan ra ngoài
+                $("#advancedSearchPopup").toggle(); // Bật/Tắt popup
+            });
+
+            // Bắt sự kiện click vào nút đóng (sẽ tạo ở bước 2)
+            $(document).on("click", "#btnCloseAdvSearch", function () {
+                $("#advancedSearchPopup").hide();
+            });
+
+            // Click ra ngoài thì ẩn popup
+            $(document).click(function (e) {
+                if (!$(e.target).closest('#advancedSearchPopup, #btnAdvancedSearch').length) {
+                    $("#advancedSearchPopup").hide();
+                }
+            });
+        });
+    </script>
 
     @RenderSection("Scripts", required: false)
 </body>

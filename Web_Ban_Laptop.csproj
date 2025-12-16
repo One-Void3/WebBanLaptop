@@ -335,6 +335,7 @@
     <Content Include="Content\Icons\ICON_danhmuc.png" />
     <Content Include="Content\Icons\ICON_delete.png" />
     <Content Include="Content\Icons\ICON_design.png" />
+    <Content Include="Content\Icons\ICON_detail_list.png" />
     <Content Include="Content\Icons\ICON_edit.png" />
     <Content Include="Content\Icons\ICON_email.png" />
     <Content Include="Content\Icons\ICON_gaming.png" />
