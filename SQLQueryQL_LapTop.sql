@@ -9,11 +9,18 @@ create table tblNguoiDung
 	GioiTinh nvarchar(10),
 	SDT varchar(20),
 	Email varchar(255) not null,
+	EmailSinhVien NVARCHAR(250) NULL,
+	AnhTheSinhVien NVARCHAR(MAX) NULL,
+	TrangThaiSV INT DEFAULT 0,--Cột trạng thái: 0=Chưa xác thực, 1=Chờ duyệt (ảnh), 2=Đã xác thực (sinh viên), 3=Bị từ chối
 	MatKhau varchar(255) not null,
 	NgaySinh date,
 	DiaChi nvarchar(255),
 	VaiTro nvarchar(50) default N'KhachHang', -- (KhachHang,Admin)
+	ResetPasswordToken VARCHAR(100) NULL,-- token
+	ResetPasswordExpiry DATETIME NULL,
+	DataGioHang NVARCHAR(MAX) NULL,
 	CONSTRAINT UQ_Email UNIQUE (Email),
+	constraint CK_TrangThaiSV check(TrangThaiSV in (0,1,2,3)),
 	constraint PK_tblNguoiDung primary key(IDND),
 	CONSTRAINT CK_VaiTro CHECK (VaiTro IN (N'KhachHang', N'Admin'))
 )
@@ -170,9 +177,12 @@ create table tblLienHe
 )
 go
 
-ALTER TABLE tblNguoiDung ADD ResetPasswordToken VARCHAR(100) NULL;
-ALTER TABLE tblNguoiDung ADD ResetPasswordExpiry DATETIME NULL;
+CREATE UNIQUE INDEX UQ_EmailSV_Filtered 
+ON tblNguoiDung(EmailSinhVien) 
+WHERE EmailSinhVien IS NOT NULL;
 go
+
+
 
 
 
@@ -181,39 +191,3 @@ go
 
 
 
-
-
---DROP TABLE IF EXISTS tblLienHe;
---DROP TABLE IF EXISTS tblDanhGia;
---DROP TABLE IF EXISTS tblThanhToan;
---DROP TABLE IF EXISTS tblChiTietDH;
---DROP TABLE IF EXISTS tblDonHang;
---DROP TABLE IF EXISTS tblSanPham_DanhMuc;
---DROP TABLE IF EXISTS tblHinAnh; -- (Lưu ý tên bảng trong ảnh của bạn là HinAnh thiếu chữ h)
-
---DROP TABLE IF EXISTS tblSanPham;
-
----- 3. Cuối cùng mới xóa được các bảng cha (Bảng gốc)
---DROP TABLE IF EXISTS tblDanhMuc;
---DROP TABLE IF EXISTS tblThuongHieu;
---DROP TABLE IF EXISTS tblNguoiDung;
-
---PRINT 'Da xoa sach cac bang trong database model';
---GO
-
----- Bước 1: Thoát khỏi model, chuyển về master
---USE master;
---GO
-
----- Bước 2: (Tùy chọn) Kill các kết nối đang treo trong model (nếu cần thiết)
---DECLARE @kill varchar(8000) = '';
---SELECT @kill = @kill + 'kill ' + CONVERT(varchar(5), session_id) + ';'
---FROM sys.dm_exec_sessions
---WHERE database_id = db_id('model') AND session_id <> @@SPID;
-
---EXEC(@kill);
---GO
-
----- Bước 3: Tạo database mới bình thường
---CREATE DATABASE QL_LapTop;
---GO

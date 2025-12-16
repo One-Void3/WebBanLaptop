@@ -27,12 +27,16 @@ namespace Web_Ban_Laptop
         public string GioiTinh { get; set; }
         public string SDT { get; set; }
         public string Email { get; set; }
+        public string EmailSinhVien { get; set; }
+        public string AnhTheSinhVien { get; set; }
+        public Nullable<int> TrangThaiSV { get; set; }
         public string MatKhau { get; set; }
         public Nullable<System.DateTime> NgaySinh { get; set; }
         public string DiaChi { get; set; }
         public string VaiTro { get; set; }
         public string ResetPasswordToken { get; set; }
         public Nullable<System.DateTime> ResetPasswordExpiry { get; set; }
+        public string DataGioHang { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tblDanhGia> tblDanhGias { get; set; }

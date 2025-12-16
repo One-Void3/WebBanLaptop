@@ -98,6 +98,7 @@
           <ScalarProperty Name="VaiTro" ColumnName="VaiTro" />
           <ScalarProperty Name="ResetPasswordToken" ColumnName="ResetPasswordToken" />
           <ScalarProperty Name="ResetPasswordExpiry" ColumnName="ResetPasswordExpiry" />
+          <ScalarProperty Name="DataGioHang" ColumnName="DataGioHang" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>

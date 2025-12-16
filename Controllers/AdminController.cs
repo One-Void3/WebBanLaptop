@@ -233,5 +233,26 @@ namespace Web_Ban_Laptop.Controllers
             catch { return RedirectToAction("TrangThuongHieu"); }
         }
         //================== Kết thúc QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
+
+        //================== QUẢN LÝ DUYỆT SINH VIÊN ==================
+        // 1. Xem danh sách chờ duyệt
+        public ActionResult DuyetSinhVien()
+        {
+            var listChoDuyet = db.tblNguoiDungs.Where(u => u.TrangThaiSV == 1).ToList();
+            return View(listChoDuyet);
+        }
+
+        // 2. Xử lý (Nút Duyệt / Từ chối)
+        public ActionResult XuLyDuyet(int id, int status) // status: 2=Duyệt, 3=Từ chối
+        {
+            var user = db.tblNguoiDungs.Find(id);
+            if (user != null)
+            {
+                user.TrangThaiSV = status;
+                db.SaveChanges();
+            }
+            return RedirectToAction("DuyetSinhVien");
+        }
+        //================== Kết thúc QUẢN LÝ DUYỆT SINH VIÊN ==================
     }
 }

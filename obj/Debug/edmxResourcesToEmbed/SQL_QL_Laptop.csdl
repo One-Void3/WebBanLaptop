@@ -101,6 +101,7 @@
     <Property Name="VaiTro" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
     <Property Name="ResetPasswordToken" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
     <Property Name="ResetPasswordExpiry" Type="DateTime" Precision="3" />
+    <Property Name="DataGioHang" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
     <NavigationProperty Name="tblDanhGias" Relationship="Self.FK_tblDanhGia_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblDanhGia" />
     <NavigationProperty Name="tblDonHangs" Relationship="Self.FK_tblDonHang_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblDonHang" />
     <NavigationProperty Name="tblLienHes" Relationship="Self.FK_tblLienHe_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblLienHe" />

@@ -1,4 +1,5 @@
 ﻿using Google.Apis.Auth; // Nhớ using cái này
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,8 +7,10 @@ using System.Net;
 using System.Net.Mail;
 using System.Security.Policy;
 using System.Threading.Tasks;
+using System.Web.Helpers; // Thư viện dùng để Băm (Hash) mật khẩu
 using System.Web.Mvc;
 using Web_Ban_Laptop.Models;
+using System.Web;
 
 namespace Web_Ban_Laptop.Controllers
 {
@@ -45,8 +48,12 @@ namespace Web_Ban_Laptop.Controllers
                 // Gán cứng vai trò là Khách Hàng
                 user.VaiTro = "KhachHang";
                 // Lưu mật khẩu thường (chưa mã hóa)
+                // 1. Mã hóa mật khẩu trước khi lưu
+                user.MatKhau = Crypto.HashPassword(user.MatKhau);
+                user.VaiTro = "KhachHang";
                 db.tblNguoiDungs.Add(user);
                 db.SaveChanges();
+
                 return RedirectToAction("Login");
             }
             return View();
@@ -63,19 +70,19 @@ namespace Web_Ban_Laptop.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Login(string Email, string MatKhau)
         {
-            // Kiểm tra khớp Email và Mật khẩu (dạng văn bản thường)
-            var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email == Email && u.MatKhau == MatKhau);
-
-            if (user != null)
+           //var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email == Email && u.MatKhau == MatKhau);
+            // 1. Tìm user theo Email trước
+            var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email == Email);
+            if (user != null && Crypto.VerifyHashedPassword(user.MatKhau, MatKhau))
             {
-                // Lưu thông tin vào Session
                 Session["User"] = user;
                 Session["IDND"] = user.IDND;
                 Session["HoTen"] = user.HoTen;
 
+                // GỌI HÀM GỘP GIỎ HÀNG VỪA VIẾT
+                // Hàm này sẽ tự động: Lấy giỏ cũ + Gộp giỏ mới -> Lưu DB -> Cập nhật Session
                 MigrateShoppingCart(user);
 
-                // Điều hướng về Trang chủ bán hàng
                 return RedirectToAction("TrangChu", "Home");
             }
             else
@@ -85,61 +92,73 @@ namespace Web_Ban_Laptop.Controllers
             return View();
         }
 
-        
-
-    [HttpPost]
-    public async Task<ActionResult> LoginGoogle(string token)
-    {
-        try
+        [HttpPost]
+        public async Task<ActionResult> LoginGoogle(string token)
         {
-            // 1. Xác thực Token với Google (để đảm bảo không bị giả mạo)
-            var payload = await GoogleJsonWebSignature.ValidateAsync(token);
-
-            string email = payload.Email;
-            string name = payload.Name;
-            // string picture = payload.Picture; // Lấy ảnh đại diện nếu cần
-
-            // 2. Kiểm tra xem Email này đã tồn tại trong DB chưa
-            var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email == email);
-
-            if (user == null)
+            try
             {
-                // --- TRƯỜNG HỢP 1: CHƯA CÓ TÀI KHOẢN -> ĐĂNG KÝ MỚI ---
-                user = new tblNguoiDung();
-                user.Email = email;
-                user.HoTen = name;
-                user.VaiTro = "KhachHang";
+                // 1. Xác thực Token
+                var payload = await GoogleJsonWebSignature.ValidateAsync(token);
+                string email = payload.Email;
+                string name = payload.Name;
 
-                // Xử lý các trường bắt buộc khác (nếu có)
-                user.SDT = "";
-                user.DiaChi = "";
-                user.GioiTinh = "Nam"; // Giá trị mặc định hoặc null nếu cột cho phép null
+                // 2. Kiểm tra user tồn tại
+                var user = db.tblNguoiDungs.FirstOrDefault(u => u.Email == email);
 
-                // QUAN TRỌNG: Mật khẩu. 
-                // Vì đăng nhập Google không có pass, ta tạo 1 pass ngẫu nhiên dài ngoằng để bảo mật
-                // Người dùng sẽ không bao giờ dùng pass này để đăng nhập thủ công
-                user.MatKhau = Guid.NewGuid().ToString();
-                    MigrateShoppingCart(user);
+                if (user == null)
+                {
+                    // --- TRƯỜNG HỢP 1: TẠO TÀI KHOẢN MỚI ---
+                    user = new tblNguoiDung();
+                    user.Email = email;
+                    user.HoTen = name;
+                    user.VaiTro = "KhachHang";
+                    user.SDT = "";
+                    user.DiaChi = "";
+                    user.GioiTinh = "Nam";
+
+                    // Tạo mật khẩu ngẫu nhiên và Hash nó
+                    string randomPass = Guid.NewGuid().ToString();
+                    user.MatKhau = System.Web.Helpers.Crypto.HashPassword(randomPass);
+
+                    // --- SỬA LỖI Ở ĐÂY: XỬ LÝ GIỎ HÀNG THỦ CÔNG ---
+                    // Không gọi MigrateShoppingCart() vì user chưa có trong DB để mà Update
+                    var guestCart = Session["Cart"] as List<CartItem>;
+                    if (guestCart != null && guestCart.Any())
+                    {
+                        // Gán thẳng giỏ hàng vào thuộc tính, tí nữa Add(user) nó sẽ tự lưu
+                        user.DataGioHang = JsonConvert.SerializeObject(guestCart);
+                    }
 
                     db.tblNguoiDungs.Add(user);
-                db.SaveChanges();
+                    db.SaveChanges(); // Lưu xong thì user mới có ID
+                }
+                else
+                {
+                    // --- TRƯỜNG HỢP 2: ĐÃ CÓ TÀI KHOẢN ---
+                    // User đã tồn tại trong DB -> Gọi hàm này để nó thực hiện Update/Gộp giỏ
+                    MigrateShoppingCart(user);
+                }
+
+                // --- ĐĂNG NHẬP THÀNH CÔNG ---
+                Session["User"] = user;
+                Session["IDND"] = user.IDND;
+                Session["HoTen"] = user.HoTen;
+
+                // Load lại giỏ hàng từ DB ra Session để hiển thị
+                if (!string.IsNullOrEmpty(user.DataGioHang))
+                {
+                    var savedCart = JsonConvert.DeserializeObject<List<CartItem>>(user.DataGioHang);
+                    Session["Cart"] = savedCart;
+                }
+
+                return Json(new { success = true, url = Url.Action("TrangChu", "Home") });
             }
-
-            // --- TRƯỜNG HỢP 2: ĐÃ CÓ TÀI KHOẢN (HOẶC VỪA TẠO XONG) -> ĐĂNG NHẬP ---
-
-            // Lưu Session giống hệt hàm Login thường
-            Session["User"] = user;
-            Session["IDND"] = user.IDND;
-            Session["HoTen"] = user.HoTen;
-
-            return Json(new { success = true, url = Url.Action("TrangChu", "Home") });
+            catch (Exception ex)
+            {
+                // Token không hợp lệ hoặc lỗi server
+                return Json(new { success = false, message = "Lỗi xác thực của google: " + ex.Message });
+            }
         }
-        catch (Exception ex)
-        {
-            // Token không hợp lệ hoặc lỗi server
-            return Json(new { success = false, message = "Lỗi xác thực Google: " + ex.Message });
-        }
-    }
 
         public ActionResult Logout()
         {
@@ -295,7 +314,8 @@ namespace Web_Ban_Laptop.Controllers
             }
 
             // Đổi mật khẩu
-            user.MatKhau = NewPassword;
+            user.MatKhau = Crypto.HashPassword(NewPassword);
+            //user.MatKhau = NewPassword;
 
             // Xóa Token đi để link này không dùng được lần 2
             user.ResetPasswordToken = null;
@@ -311,17 +331,45 @@ namespace Web_Ban_Laptop.Controllers
         // Hàm phụ trợ di chuyển giỏ hàng từ Guest sang User sau khi đăng nhập
         private void MigrateShoppingCart(tblNguoiDung user)
         {
-            // 1. Lấy giỏ hàng tạm (Guest Cart) hiện tại
+            // 1. Lấy giỏ hàng hiện tại (Giỏ Guest)
             var guestCart = Session["Cart"] as List<CartItem>;
+            if (guestCart == null) guestCart = new List<CartItem>();
 
-            // Nếu giỏ hàng trống thì không cần làm gì
-            if (guestCart == null || !guestCart.Any()) return;
+            // 2. Lấy giỏ hàng đã lưu trong Database (Giỏ User cũ)
+            var dbCart = new List<CartItem>();
+            if (!string.IsNullOrEmpty(user.DataGioHang))
+            {
+                dbCart = JsonConvert.DeserializeObject<List<CartItem>>(user.DataGioHang);
+            }
 
-            
+            // 3. GỘP GIỎ HÀNG (Logic quan trọng)
+            // Duyệt qua từng món trong giỏ Guest để dồn vào giỏ DB
+            foreach (var itemGuest in guestCart)
+            {
+                var itemDb = dbCart.FirstOrDefault(x => x.IDSP == itemGuest.IDSP);
+                if (itemDb != null)
+                {
+                    // Nếu đã có -> Cộng dồn số lượng
+                    itemDb.SoLuong = itemGuest.SoLuong;
+                }
+                else
+                {
+                    // Nếu chưa có -> Thêm mới vào danh sách
+                    dbCart.Add(itemGuest);
+                }
+            }
 
-            // 2. Cập nhật lại Session["Cart"] 
-            // (Thao tác này đảm bảo Session Cart được gán lại rõ ràng cho phiên đăng nhập mới)
-            Session["Cart"] = guestCart;
+            // 4. Lưu ngược lại vào Database (Để lần sau đăng nhập vẫn còn)
+            user.DataGioHang = JsonConvert.SerializeObject(dbCart);
+
+            // Quan trọng: Phải gọi SaveChanges để lưu chuỗi JSON mới vào bảng User
+            // Lưu ý: db là biến cục bộ của Controller, nếu hàm này gọi từ Login thì dùng chung db của Login
+            // Nhưng để an toàn trong hàm private, ta có thể dùng db context hiện tại
+            db.Entry(user).State = System.Data.Entity.EntityState.Modified;
+            db.SaveChanges();
+
+            // 5. Cập nhật lại Session hiển thị cho người dùng
+            Session["Cart"] = dbCart;
         }
 
 
@@ -387,13 +435,166 @@ namespace Web_Ban_Laptop.Controllers
         }
         // =================== HẾT PHẦN THÔNG TIN NGƯỜI DÙNG ==================
 
+
+        // =================== THAY ĐỔI MẬT KHẨU NGƯỜI DÙNG ==================
+        // --- HÀM TẠM THỜI ĐỂ MÃ HÓA LẠI TOÀN BỘ MẬT KHẨU CŨ ---
+        // Sau khi chạy xong nhớ xóa hàm này đi nhé!
+        public ActionResult FixPass()
+        {
+            // 1. Lấy toàn bộ danh sách người dùng
+            var users = db.tblNguoiDungs.ToList();
+            int count = 0;
+
+            foreach (var item in users)
+            {
+                // 2. Kiểm tra xem mật khẩu này đã mã hóa chưa
+                // Mật khẩu băm (Hash) của MVC thường rất dài (khoảng 68 ký tự trở lên).
+                // Mật khẩu thường (như 'user123') thì ngắn.
+                // -> Nếu ngắn < 50 ký tự nghĩa là chưa mã hóa -> Cần mã hóa ngay.
+                if (item.MatKhau != null && item.MatKhau.Length < 50)
+                {
+                    // 3. Thực hiện băm mật khẩu hiện tại
+                    // Ví dụ: "user123" -> thành chuỗi "AF123...=="
+                    item.MatKhau = System.Web.Helpers.Crypto.HashPassword(item.MatKhau);
+
+                    // Đánh dấu là đã sửa
+                    count++;
+                }
+            }
+
+            // 4. Lưu tất cả thay đổi vào Database
+            if (count > 0)
+            {
+                db.SaveChanges();
+            }
+
+            return Content($"Đã hoàn tất! Đã cập nhật mã hóa cho {count} tài khoản. Bây giờ bạn có thể đăng nhập bình thường.");
+        }
+
+        // =================== HẾT PHẦN THAY ĐỔI MẬT KHẨU NGƯỜI DÙNG ==================
+
+        // =================== XÁC THỰC TÀI KHOẢN SINH VIÊN ==================
+
+        // --- [PHẦN 1] XÁC THỰC TỰ ĐỘNG BẰNG EMAIL EDU ---
+
+        // 1. Gửi mã OTP
+        [HttpPost]
+        public JsonResult SendStudentOTP(string eduEmail)
+        {
+            if (Session["User"] == null) return Json(new { success = false, msg = "Vui lòng đăng nhập." });
+
+            // Kiểm tra đuôi email (Bạn có thể thêm các đuôi khác vào list)
+            var validDomains = new List<string> { "edu.vn", "student" };
+            bool isValid = validDomains.Any(d => eduEmail.ToLower().Contains(d));
+
+            if (!isValid) return Json(new { success = false, msg = "Email không hợp lệ. Phải có đuôi .edu.vn hoặc chứa từ 'student'." });
+
+            // Kiểm tra xem email này đã được dùng cho tài khoản khác chưa (tránh spam)
+            var checkExist = db.tblNguoiDungs.Any(u => u.EmailSinhVien == eduEmail && u.TrangThaiSV == 2);
+            if (checkExist) return Json(new { success = false, msg = "Email sinh viên này đã được sử dụng." });
+
+            // Tạo OTP và lưu vào Session
+            string otp = new Random().Next(100000, 999999).ToString();
+            Session["StudentOTP"] = otp;
+            Session["TempEduEmail"] = eduEmail; // Lưu tạm email để tí nữa update
+
+            // Gửi mail
+            string subject = "Mã xác thực Sinh viên - Laptop Store";
+            string body = $"Mã OTP của bạn là: <b style='color:red; font-size:20px'>{otp}</b>. Vui lòng không chia sẻ mã này.";
+
+            // Gọi hàm SendEmail bạn đã có
+            bool sent = SendEmail(eduEmail, subject, body);
+
+            if (sent) return Json(new { success = true, msg = "Mã OTP đã gửi! Vui lòng kiểm tra email." });
+            else return Json(new { success = false, msg = "Lỗi gửi mail. Vui lòng thử lại." });
+        }
+
+        // 2. Xác nhận OTP -> Duyệt ngay lập tức
+        [HttpPost]
+        public JsonResult ConfirmStudentOTP(string otpInput)
+        {
+            if (Session["User"] == null) return Json(new { success = false });
+
+            string serverOtp = Session["StudentOTP"] as string;
+            string eduEmail = Session["TempEduEmail"] as string;
+
+            if (!string.IsNullOrEmpty(serverOtp) && serverOtp == otpInput)
+            {
+                // CẬP NHẬT DATABASE
+                var userSession = Session["User"] as tblNguoiDung;
+                var user = db.tblNguoiDungs.Find(userSession.IDND);
+
+                user.TrangThaiSV = 2; // DUYỆT NGAY LẬP TỨC
+                user.EmailSinhVien = eduEmail;
+                db.SaveChanges();
+
+                // Update Session và Xóa OTP cũ
+                Session["User"] = user;
+                Session["StudentOTP"] = null;
+
+                return Json(new { success = true, msg = "Xác thực thành công! Bạn đã là thành viên Sinh viên." });
+            }
+            return Json(new { success = false, msg = "Mã OTP không đúng." });
+        }
+
+        // --- [PHẦN 2] XÁC THỰC THỦ CÔNG BẰNG ẢNH ---
+
+        // 3. Upload ảnh thẻ -> Chờ duyệt
+       
+        [HttpPost]
+        public ActionResult RequestStudentViaPhoto(HttpPostedFileBase frontImage, HttpPostedFileBase backImage)
+        {
+            var userSession = Session["User"] as tblNguoiDung;
+            if (userSession == null) return RedirectToAction("Login");
+
+            // Kiểm tra bắt buộc phải có đủ 2 ảnh
+            if (frontImage != null && frontImage.ContentLength > 0 &&
+                backImage != null && backImage.ContentLength > 0)
+            {
+                string folderPath = Server.MapPath("~/Content/StudentCards/");
+                if (!System.IO.Directory.Exists(folderPath))
+                    System.IO.Directory.CreateDirectory(folderPath);
+
+                // --- XỬ LÝ ẢNH MẶT TRƯỚC ---
+                // Đặt tên có tiền tố "_Front" để dễ phân biệt
+                string frontName = userSession.IDND + "_Front_" + Guid.NewGuid().ToString().Substring(0, 5) + System.IO.Path.GetExtension(frontImage.FileName);
+                string frontPath = System.IO.Path.Combine(folderPath, frontName);
+                frontImage.SaveAs(frontPath);
+
+                // --- XỬ LÝ ẢNH MẶT SAU ---
+                // Đặt tên có tiền tố "_Back"
+                string backName = userSession.IDND + "_Back_" + Guid.NewGuid().ToString().Substring(0, 5) + System.IO.Path.GetExtension(backImage.FileName);
+                string backPath = System.IO.Path.Combine(folderPath, backName);
+                backImage.SaveAs(backPath);
+
+                // --- LƯU VÀO DATABASE ---
+                var user = db.tblNguoiDungs.Find(userSession.IDND);
+
+                // Quy ước lưu: "TênẢnhTrước ; TênẢnhSau" (Ngăn cách bằng dấu chấm phẩy)
+                user.AnhTheSinhVien = frontName + ";" + backName;
+
+                user.TrangThaiSV = 1; // Chuyển sang trạng thái Chờ duyệt
+                db.SaveChanges();
+
+                // Cập nhật Session
+                Session["User"] = user;
+            }
+            else
+            {
+                // Xử lý nếu thiếu ảnh (Dù HTML đã có required nhưng check thêm cho chắc)
+                TempData["Error"] = "Vui lòng tải lên đủ 2 mặt ảnh.";
+            }
+
+            return RedirectToAction("Profiles");
+        }
+
+        // =================== HẾT PHẦN XÁC THỰC TÀI KHOẢN SINH VIÊN ==================
+
+
+
+
+
+
     }
-
-
-
-
-
-
-
 
 }

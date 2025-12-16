@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -72,8 +73,13 @@ namespace Web_Ban_Laptop.Controllers
             }
 
             Session["Cart"] = cart;
+            if (Session["User"] != null)
+            {
+                UpdateCartToDatabase();
+            }
             return RedirectToAction("Index");
         }
+
 
         // 3. THÊM ACTION MUA NGAY (Cho nút "Mua ngay" ở trang Detail)
         public ActionResult BuyNow(int id)
@@ -198,6 +204,25 @@ namespace Web_Ban_Laptop.Controllers
 
             // Trả về JSON để JavaScript xử lý
             return Json(new { success = true, count = totalQty });
+        }
+
+
+        // Trong GioHangController
+        public void UpdateCartToDatabase()
+        {
+            if (Session["User"] != null)
+            {
+                var userSession = Session["User"] as tblNguoiDung;
+                var cart = Session["Cart"] as List<CartItem>;
+
+                // 1. Chuyển List giỏ hàng thành chuỗi JSON
+                string jsonCart = JsonConvert.SerializeObject(cart);
+
+                // 2. Lưu vào DB
+                var userInDb = db.tblNguoiDungs.Find(userSession.IDND);
+                userInDb.DataGioHang = jsonCart;
+                db.SaveChanges();
+            }
         }
     }
 }

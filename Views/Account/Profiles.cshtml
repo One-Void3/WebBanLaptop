@@ -243,6 +243,96 @@
     </div>
 </div>
 
+@if (Model.TrangThaiSV == 2)
+{
+    <div class="alert alert-success">
+        <i class="fas fa-graduation-cap"></i> Chúc mừng! Tài khoản đã được xác thực Sinh viên.
+    </div>
+}
+else if (Model.TrangThaiSV == 1)
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-clock"></i> Hồ sơ ảnh thẻ đang chờ Admin duyệt.
+        <br />
+        <small>Mẹo: Bạn vẫn có thể xác thực ngay lập tức bằng Email Edu bên dưới.</small>
+    </div>
+}
+
+@if (Model.TrangThaiSV != 2) // Chỉ hiện form nếu chưa được duyệt
+{
+    <div class="card mt-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Xác thực Sinh viên (Giảm giá 5%)</h5>
+        </div>
+        <div class="card-body">
+            <ul class="nav nav-tabs" id="svTab" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#auto-verify">Cách 1: Email Trường (Duyệt ngay)</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#manual-verify">Cách 2: Ảnh thẻ (Chờ duyệt)</button>
+                </li>
+            </ul>
+
+            <div class="tab-content p-3 border border-top-0">
+                <div class="tab-pane fade show active" id="auto-verify">
+                    <div class="mb-3">
+                        <label>Nhập Email Sinh viên (.edu.vn):</label>
+                        <div class="input-group">
+                            <input type="email" id="eduEmail" class="form-control" placeholder="vidu: sv@hcmute.edu.vn">
+                            <button class="btn btn-info" onclick="sendOtp()">Gửi OTP</button>
+                        </div>
+                    </div>
+                    <div id="otp-section" style="display:none">
+                        <label>Nhập mã OTP trong email:</label>
+                        <div class="input-group">
+                            <input type="text" id="otpInput" class="form-control" placeholder="6 số">
+                            <button class="btn btn-success" onclick="confirmOtp()">Xác nhận</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="manual-verify">
+                    @using (Html.BeginForm("RequestStudentViaPhoto", "Account", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        <div class="row mb-3 mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">1. Ảnh mặt trước thẻ SV:</label>
+                                <input type="file" name="frontImage" class="form-control" required accept="image/*"
+                                       onchange="previewImage(this, 'preview_front')" />
+
+                                <div class="mt-2 text-center">
+                                    <img id="preview_front" src="#" alt="Ảnh mặt trước"
+                                         style="max-width: 100%; max-height: 200px; display: none; border: 1px dashed #ccc; padding: 5px; border-radius: 5px;" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">2. Ảnh mặt sau thẻ SV:</label>
+                                <input type="file" name="backImage" class="form-control" required accept="image/*"
+                                       onchange="previewImage(this, 'preview_back')" />
+
+                                <div class="mt-2 text-center">
+                                    <img id="preview_back" src="#" alt="Ảnh mặt sau"
+                                         style="max-width: 100%; max-height: 200px; display: none; border: 1px dashed #ccc; padding: 5px; border-radius: 5px;" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border small">
+                            <i class="fas fa-info-circle"></i> Vui lòng chụp rõ nét, không bị lóa sáng.
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary w-100">
+                            <i class="fas fa-paper-plane"></i> Gửi hồ sơ duyệt
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 <script>
     function enableEdit() {
         // 1. Ẩn nút Chỉnh sửa, hiện nút Lưu/Hủy
@@ -266,3 +356,53 @@
     }
 </script>
 
+<script>
+    // AJAX gửi OTP
+    function sendOtp() {
+        var email = $('#eduEmail').val();
+        if (!email) { alert("Vui lòng nhập email"); return; }
+
+        $.post('/Account/SendStudentOTP', { eduEmail: email }, function (res) {
+            alert(res.msg);
+            if (res.success) {
+                $('#otp-section').slideDown();
+            }
+        });
+    }
+
+    // AJAX xác nhận OTP
+    function confirmOtp() {
+        var otp = $('#otpInput').val();
+        $.post('/Account/ConfirmStudentOTP', { otpInput: otp }, function (res) {
+            if (res.success) {
+                Swal.fire("Thành công", res.msg, "success").then(() => {
+                    location.reload(); // Load lại trang để cập nhật trạng thái
+                });
+            } else {
+                alert(res.msg);
+            }
+        });
+    }
+</script>
+
+<script>
+    // Hàm hiển thị ảnh xem trước
+    function previewImage(input, imgId) {
+        // Kiểm tra xem người dùng có chọn file không
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+
+            // Khi đọc file xong thì làm gì?
+            reader.onload = function (e) {
+                // e.target.result chứa nội dung ảnh dạng base64
+                // Gán nó vào thẻ img
+                $('#' + imgId).attr('src', e.target.result);
+                // Hiển thị thẻ img lên (vì lúc đầu nó đang display: none)
+                $('#' + imgId).show();
+            }
+
+            // Bắt đầu đọc file
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

@@ -90,12 +90,16 @@
           <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" />
           <Property Name="SDT" Type="varchar" MaxLength="20" />
           <Property Name="Email" Type="varchar" MaxLength="255" Nullable="false" />
+          <Property Name="EmailSinhVien" Type="nvarchar" MaxLength="250" />
+          <Property Name="AnhTheSinhVien" Type="nvarchar(max)" />
+          <Property Name="TrangThaiSV" Type="int" />
           <Property Name="MatKhau" Type="varchar" MaxLength="255" Nullable="false" />
           <Property Name="NgaySinh" Type="date" />
           <Property Name="DiaChi" Type="nvarchar" MaxLength="255" />
           <Property Name="VaiTro" Type="nvarchar" MaxLength="50" />
           <Property Name="ResetPasswordToken" Type="varchar" MaxLength="100" />
           <Property Name="ResetPasswordExpiry" Type="datetime" />
+          <Property Name="DataGioHang" Type="nvarchar(max)" />
         </EntityType>
         <EntityType Name="tblSanPham">
           <Key>
@@ -440,12 +444,16 @@
           <Property Name="GioiTinh" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="SDT" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="EmailSinhVien" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
+          <Property Name="AnhTheSinhVien" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="TrangThaiSV" Type="Int32" />
           <Property Name="MatKhau" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="NgaySinh" Type="DateTime" Precision="0" />
           <Property Name="DiaChi" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="VaiTro" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <Property Name="ResetPasswordToken" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
           <Property Name="ResetPasswordExpiry" Type="DateTime" Precision="3" />
+          <Property Name="DataGioHang" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="tblDanhGias" Relationship="Self.FK_tblDanhGia_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblDanhGia" />
           <NavigationProperty Name="tblDonHangs" Relationship="Self.FK_tblDonHang_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblDonHang" />
           <NavigationProperty Name="tblLienHes" Relationship="Self.FK_tblLienHe_tblNguoiDung" FromRole="tblNguoiDung" ToRole="tblLienHe" />
@@ -799,12 +807,16 @@
                 <ScalarProperty Name="GioiTinh" ColumnName="GioiTinh" />
                 <ScalarProperty Name="SDT" ColumnName="SDT" />
                 <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="EmailSinhVien" ColumnName="EmailSinhVien" />
+                <ScalarProperty Name="AnhTheSinhVien" ColumnName="AnhTheSinhVien" />
+                <ScalarProperty Name="TrangThaiSV" ColumnName="TrangThaiSV" />
                 <ScalarProperty Name="MatKhau" ColumnName="MatKhau" />
                 <ScalarProperty Name="NgaySinh" ColumnName="NgaySinh" />
                 <ScalarProperty Name="DiaChi" ColumnName="DiaChi" />
                 <ScalarProperty Name="VaiTro" ColumnName="VaiTro" />
                 <ScalarProperty Name="ResetPasswordToken" ColumnName="ResetPasswordToken" />
                 <ScalarProperty Name="ResetPasswordExpiry" ColumnName="ResetPasswordExpiry" />
+                <ScalarProperty Name="DataGioHang" ColumnName="DataGioHang" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
