@@ -1,0 +1,25 @@
+﻿@using Web_Ban_Laptop.Models
+@model tblNguoiDung
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Xác nhận xóa người dùng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="$('#deleteModal').modal('hide');"></button>
+            </div>
+
+            <div class="modal-body py-0">
+                <p>Bạn có chắc chắn muốn xóa người dùng <strong class="text-danger">@Model.HoTen</strong> không?</p>
+                <p class="text-muted small">Hành động này không thể hoàn tác và dữ liệu sẽ mất vĩnh viễn.</p>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal" onclick="$('#deleteModal').modal('hide');">Hủy</button>
+
+                <button type="button" class="btn btn-danger" onclick="submitDeleteUser(@Model.IDND)">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+

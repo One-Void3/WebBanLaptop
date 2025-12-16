@@ -9,16 +9,13 @@ using System.Web.Script.Serialization;
 
 namespace Web_Ban_Laptop.Controllers
 {
-    
     // AdminController sinh ra để làm giao diện cho Admin quản lý hệ thống
     public class AdminController : Controller
     {
-        // GET: Admin
+        // Khởi tạo Database Context
         QL_LapTopEntities1 db = new QL_LapTopEntities1();
-       
 
-
-
+        // ================== HỆ THỐNG ĐĂNG NHẬP / ĐĂNG XUẤT ==================
 
         [HttpGet]
         public ActionResult Login()
@@ -64,8 +61,10 @@ namespace Web_Ban_Laptop.Controllers
             return RedirectToAction("Login");
         }
 
-        // ================== CÁC TRANG QUẢN LÝ (CẦN BẢO VỆ) ==================
-        // ================= QUẢN LÝ NGƯỜI DÙNG ==================
+
+        // ================== TRANG CHỦ (DASHBOARD) & QUẢN LÝ USER ==================
+
+
         public ActionResult TrangChu()
         {
             // CHỐT CHẶN BẢO MẬT: Kiểm tra nếu chưa đăng nhập Admin thì đá về trang Login
@@ -77,6 +76,18 @@ namespace Web_Ban_Laptop.Controllers
             var users = db.tblNguoiDungs.ToList();
             return View(users);
         }
+
+
+        public ActionResult TimNguoiDungTheoTen(string Ten)
+        {
+            // CHỐT CHẶN BẢO MẬT
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+
+            var users = db.tblNguoiDungs.Where(u => u.HoTen.ToLower().Contains(Ten.ToLower())).ToList();
+            return View("TrangChu", users);
+        }
+
+
         // --- PHẦN MỚI THÊM: TẠO MỚI NGƯỜI DÙNG (POPUP) ---
 
         // 1. Action mở Popup (GET)
@@ -207,8 +218,10 @@ namespace Web_Ban_Laptop.Controllers
                 return Json(new { success = false, message = "Không thể xóa user này vì họ đã có dữ liệu liên quan (đơn hàng, bình luận...)." });
             }
         }
+
         //================== Kết thúc QUẢN LÝ NGƯỜI DÙNG ==================
         //================== QUẢN LÝ DANH MỤC SẢN PHẨM ==================
+
         public ActionResult TrangDanhMucSP()
         {
             // CHỐT CHẶN BẢO MẬT
@@ -234,10 +247,10 @@ namespace Web_Ban_Laptop.Controllers
             }
             catch
             {
-                // Xử lý lỗi nếu cần
                 return RedirectToAction("TrangDanhMucSP");
             }
         }
+
         // 1. Xử lý SỬA Danh mục
         [HttpPost]
         public ActionResult EditCategory(tblDanhMuc dm)
@@ -272,15 +285,8 @@ namespace Web_Ban_Laptop.Controllers
             }
             catch { return RedirectToAction("TrangDanhMucSP"); }
         }
-        //================== Kết thúc QUẢN LÝ DANH MỤC SẢN PHẨM ==================
-        public ActionResult TimNguoiDungTheoTen(string Ten)
-        {
-            // CHỐT CHẶN BẢO MẬT
-            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
 
-            var users = db.tblNguoiDungs.Where(u => u.HoTen.ToLower().Contains(Ten.ToLower())).ToList();
-            return View("TrangChu", users);
-        }
+
         public ActionResult TimDanhMuc(string keyword)
         {
             if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
@@ -291,16 +297,10 @@ namespace Web_Ban_Laptop.Controllers
 
             return View("TrangDanhMucSP", list);
         }
-        public ActionResult TimThuongHieu(string keyword)
-        {
-            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
-            var list = db.tblThuongHieux
-                         .Where(x => x.TenTH.ToLower().Contains(keyword.ToLower()))
-                         .ToList();
 
-            return View("TrangThuongHieu", list);
-        }
-        //================== QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
+
+        // ================== QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
+
         public ActionResult TrangThuongHieu()
         {
             if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
@@ -340,11 +340,10 @@ namespace Web_Ban_Laptop.Controllers
                 db.tblThuongHieux.Add(newTH);
                 db.SaveChanges();
 
-                return RedirectToAction("TrangThuongHieu"); // Load lại trang để thấy danh mục mới
+                return RedirectToAction("TrangThuongHieu");
             }
             catch
             {
-                // Xử lý lỗi nếu cần
                 return RedirectToAction("TrangThuongHieu");
             }
         }
@@ -382,6 +381,7 @@ namespace Web_Ban_Laptop.Controllers
             }
             catch { return RedirectToAction("TrangThuongHieu"); }
         }
+
         //================== Kết thúc QUẢN LÝ THƯƠNG HIỆU SẢN PHẨM ==================
 
         //================== QUẢN LÝ DUYỆT SINH VIÊN ==================
@@ -405,7 +405,9 @@ namespace Web_Ban_Laptop.Controllers
         }
         //================== Kết thúc QUẢN LÝ DUYỆT SINH VIÊN ==================
         //================== QUẢN LÝ SẢN PHẨM ==================
-        
+
+
+
         [HttpGet]
         public ActionResult TrangSanPham()
         {
@@ -418,6 +420,9 @@ namespace Web_Ban_Laptop.Controllers
 
             return View(products);
         }
+
+
+
         // ================== THÊM MỚI SẢN PHẨM (MODAL) ==================
 
         // Action hiển thị Form thêm mới (GET)
@@ -783,7 +788,9 @@ namespace Web_Ban_Laptop.Controllers
                 return Json(new { success = false, message = "Không thể xóa sản phẩm này vì có dữ liệu liên quan (đơn hàng đang xử lý, hóa đơn...)" });
             }
         }
+
         //================== Kết thúc QUẢN LÝ SẢN PHẨM ==================
+
 
 
     }
