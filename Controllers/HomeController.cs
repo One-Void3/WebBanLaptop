@@ -359,5 +359,56 @@ namespace Web_Ban_Laptop.Controllers
             return HttpNotFound();
         }
 
+        // =================== TRANG LIÊN HỆ CHO NGƯỜI DÙNG ===================
+        [HttpGet]
+        public ActionResult LienHe()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult LienHe(string GioiTinh, string Email, string SDT, string NoiDung)
+        {
+            try
+            {
+                var lienHe = new tblLienHe();
+
+                // Lấy thông tin từ form
+                lienHe.GioTinhNgLH = GioiTinh;
+                lienHe.EmailNgLH = Email;
+                lienHe.SDTNgLH = SDT;
+                lienHe.VanBanLH = NoiDung;
+                lienHe.NgayLH = DateTime.Now;
+
+                // Nếu người dùng đã đăng nhập, lưu IDND
+                if (Session["IDND"] != null)
+                {
+                    int idnd;
+                    if (int.TryParse(Session["IDND"].ToString(), out idnd))
+                    {
+                        lienHe.IDND = idnd;
+                    }
+                }
+
+                db.tblLienHes.Add(lienHe);
+                db.SaveChanges();
+
+                // THÊM DÒNG NÀY ĐỂ XÓA FORM SAU KHI GỬI THÀNH CÔNG
+                ModelState.Clear();
+
+                ViewBag.SuccessMessage = "Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất.";
+                return View();
+            }
+            catch (Exception ex)
+            {
+                ViewBag.ErrorMessage = "Có lỗi xảy ra khi gửi liên hệ: " + ex.Message;
+                return View();
+            }
+        }
+
+        // =================== LỊCH SỬ ĐƠN HÀNG CỦA KHÁCH HÀNG ===================
+
+
     }
 }

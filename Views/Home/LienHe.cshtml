@@ -1,0 +1,292 @@
+﻿
+@{
+    ViewBag.Title = "LienHe";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .contact-container {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .contact-form-card {
+        background: white;
+        border-radius: 12px;
+        padding: 35px;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+        border: 1px solid #eaeaea;
+    }
+
+    .contact-info-box {
+        background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+        color: white;
+        padding: 35px;
+        border-radius: 12px;
+        height: 100%;
+        box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+    }
+
+    .form-control-contact {
+        height: 50px;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+        border: 1px solid #e1e1e1;
+        padding-left: 18px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+
+        .form-control-contact:focus {
+            border-color: #1abc9c;
+            box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.15);
+            background-color: #fff;
+        }
+
+    textarea.form-control-contact {
+        height: auto;
+        padding-top: 12px;
+        resize: vertical;
+    }
+
+    .btn-contact {
+        width: 100%;
+        height: 52px;
+        background: linear-gradient(to right, #1abc9c, #16a085);
+        color: #fff;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s;
+        font-size: 15px;
+    }
+
+        .btn-contact:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(26, 188, 156, 0.3);
+        }
+
+    .contact-icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+        .contact-icon-circle i {
+            color: #1abc9c;
+            font-size: 20px;
+        }
+
+    .social-icons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        margin-right: 10px;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+
+        .social-icons a:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+    .form-label {
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+</style>
+
+<div class="contact-container">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" style="color: #333; font-size: 32px;">LIÊN HỆ VỚI CHÚNG TÔI</h2>
+        <p class="text-muted" style="font-size: 16px;">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Phần bên trái: Form liên hệ -->
+        <div class="col-lg-8">
+            <div class="contact-form-card">
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="fas fa-check-circle fa-lg me-3"></i>
+                        <div>
+                            <strong>Thành công!</strong> @ViewBag.SuccessMessage
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-triangle fa-lg me-3"></i>
+                        <div>
+                            <strong>Lỗi!</strong> @ViewBag.ErrorMessage
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @using (Html.BeginForm("LienHe", "Home", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">GIỚI TÍNH</label>
+                            <select name="GioiTinh" class="form-control form-control-contact">
+                                <option value="">Chọn giới tính</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label">EMAIL <span class="text-danger">*</span></label>
+                            <input type="email" name="Email" class="form-control form-control-contact"
+                                   placeholder="email@example.com" required>
+                            <div class="invalid-feedback">Vui lòng nhập email hợp lệ</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">SỐ ĐIỆN THOẠI</label>
+                        <input type="tel" name="SDT" class="form-control form-control-contact"
+                               placeholder="09xx xxx xxx" pattern="[0-9]{10,11}">
+                        <div class="form-text">Ví dụ: 0912345678</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">NỘI DUNG LIÊN HỆ <span class="text-danger">*</span></label>
+                        <textarea name="NoiDung" class="form-control form-control-contact" rows="5"
+                                  placeholder="Xin vui lòng nhập nội dung bạn muốn liên hệ..." required></textarea>
+                        <div class="invalid-feedback">Vui lòng nhập nội dung liên hệ</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-contact mt-2">
+                        <i class="fas fa-paper-plane me-2"></i> GỬI LIÊN HỆ
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Phần bên phải: Thông tin liên hệ -->
+        <div class="col-lg-4">
+            <div class="contact-info-box h-100">
+                <h4 class="fw-bold mb-4" style="font-size: 22px;">
+                    <i class="fas fa-info-circle me-2"></i> THÔNG TIN LIÊN HỆ
+                </h4>
+
+                <div class="mb-4">
+                    <!-- Địa chỉ -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="contact-icon-circle">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">ĐỊA CHỈ</h6>
+                            <p class="mb-0 small opacity-90">123 Đường ABC, Quận XYZ, TP. Hồ Chí Minh</p>
+                        </div>
+                    </div>
+
+                    <!-- Điện thoại -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="contact-icon-circle">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">ĐIỆN THOẠI</h6>
+                            <p class="mb-0 small opacity-90">1900 1234</p>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="contact-icon-circle">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">EMAIL</h6>
+                            <p class="mb-0 small opacity-90">laptopstore037@gmail.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Thời gian làm việc -->
+                    <div class="d-flex align-items-start mb-4">
+                        <div class="contact-icon-circle">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">THỜI GIAN LÀM VIỆC</h6>
+                            <p class="mb-1 small opacity-90">Thứ 2 - Thứ 7: 8:00 - 22:00</p>
+                            <p class="mb-0 small opacity-90">Chủ nhật: 8:00 - 17:00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="bg-white opacity-25 my-4">
+
+                <!-- Mạng xã hội -->
+                <div class="mt-4">
+                    <h6 class="fw-bold mb-3">THEO DÕI CHÚNG TÔI</h6>
+                    <div class="social-icons">
+                        <a href="#" title="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" title="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" title="YouTube">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" title="TikTok">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script validation -->
+@section Scripts {
+    <script>
+        // Validation form
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()
+    </script>
+}
+
+
