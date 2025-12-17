@@ -26,6 +26,7 @@ namespace Web_Ban_Laptop
         public string HoTen { get; set; }
         public string GioiTinh { get; set; }
         public string SDT { get; set; }
+        public string MaSinhVien { get; set; }
         public string Email { get; set; }
         public string EmailSinhVien { get; set; }
         public string AnhTheSinhVien { get; set; }

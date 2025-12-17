@@ -8,6 +8,7 @@ create table tblNguoiDung
 	HoTen nvarchar(100) not null,
 	GioiTinh nvarchar(10),
 	SDT varchar(20),
+	MaSinhVien varchar(20),
 	Email varchar(255) not null,
 	EmailSinhVien NVARCHAR(250) NULL,
 	AnhTheSinhVien NVARCHAR(MAX) NULL,

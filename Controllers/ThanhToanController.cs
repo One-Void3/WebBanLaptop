@@ -31,12 +31,26 @@ namespace Web_Ban_Laptop.Controllers
                 return RedirectToAction("Login", "Account");
             }
 
+            // 1. Tính toán
+            decimal tongTienGoc = cart.Sum(x => x.Gia * x.SoLuong);
+            decimal giamGia = 0;
+
             // 3. Nếu đã đăng nhập, lấy thông tin User để điền sẵn vào form (Option)
             var user = Session["User"] as tblNguoiDung;
-            ViewBag.User = user;
+            if (user != null)
+            {
+                var userInDb = db.tblNguoiDungs.Find(user.IDND);
+                if (userInDb != null && userInDb.TrangThaiSV == 2)
+                {
+                    giamGia = tongTienGoc * 0.05m; // 5%
+                }
+                ViewBag.User = userInDb; // Cập nhật lại user mới nhất
+            }
 
             // Tính toán tổng tiền... (giữ nguyên code cũ của bạn)
-            ViewBag.Total = cart.Sum(item => item.Gia * item.SoLuong);
+            ViewBag.TongTienGoc = tongTienGoc;
+            ViewBag.GiamGia = giamGia;
+            ViewBag.Total = tongTienGoc - giamGia;
 
             return View();
         }

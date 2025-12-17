@@ -1,0 +1,269 @@
+﻿@{
+    ViewBag.Title = "Thống kê đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 400px;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .chart-row {
+        margin-top: 30px;
+    }
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Thống kê đơn hàng</h1>
+        <p>Thống kê chi tiết đơn hàng theo danh mục và sản phẩm</p>
+    </div>
+</div>
+
+<!-- Thống kê tổng quan -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@ViewBag.TongDonHang</div>
+            <div class="stat-label">Tổng đơn hàng</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@ViewBag.TongDoanhThu.ToString("N0") ₫</div>
+            <div class="stat-label">Tổng doanh thu</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@ViewBag.DonChoXuLy</div>
+            <div class="stat-label">Đơn chờ xử lý</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@ViewBag.DonDaGiao</div>
+            <div class="stat-label">Đơn đã giao</div>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ thống kê -->
+<div class="row chart-row">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h5 class="mb-3">Doanh thu theo danh mục</h5>
+            <div class="chart-container">
+                <canvas id="revenueByCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h5 class="mb-3">Top 10 sản phẩm bán chạy</h5>
+            <div class="chart-container">
+                <canvas id="topProductsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê theo danh mục -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="table-wrapper">
+            <h4 class="mb-3">Thống kê theo danh mục</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Danh mục</th>
+                        <th>Số đơn</th>
+                        <th>Số lượng SP</th>
+                        <th>Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.ThongKeDanhMuc != null)
+                    {
+                        foreach (var item in ViewBag.ThongKeDanhMuc as List<Web_Ban_Laptop.Models.ThongKeDanhMucChiTietModel>)
+                        {
+                            <tr>
+                                <td>@item.TenDM</td>
+                                <td>@item.SoLuongDon</td>
+                                <td>@item.TongSoLuongSP</td>
+                                <td>@item.TongTien.ToString("N0") ₫</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="table-wrapper">
+            <h4 class="mb-3">Top 10 sản phẩm bán chạy</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Số đơn</th>
+                        <th>Số lượng</th>
+                        <th>Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.ThongKeSanPham != null)
+                    {
+                        foreach (var item in ViewBag.ThongKeSanPham as List<Web_Ban_Laptop.Models.ThongKeSanPhamChiTietModel>)
+                        {
+                            <tr>
+                                <td>@item.TenSP</td>
+                                <td>@item.SoLuongDon</td>
+                                <td>@item.TongSoLuong</td>
+                                <td>@item.TongTien.ToString("N0") ₫</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Lấy dữ liệu từ ViewBag
+            var thongKeDanhMuc = @Html.Raw(Json.Encode(ViewBag.ThongKeDanhMuc));
+            var thongKeSanPham = @Html.Raw(Json.Encode(ViewBag.ThongKeSanPham));
+
+            // Biểu đồ doanh thu theo danh mục
+            var ctx1 = document.getElementById('revenueByCategoryChart').getContext('2d');
+            var categoryChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: thongKeDanhMuc.map(item => item.TenDM),
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: thongKeDanhMuc.map(item => item.TongTien),
+                        backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN') + ' đ';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed.y.toLocaleString('vi-VN') + ' đ';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Biểu đồ top 10 sản phẩm bán chạy
+            var ctx2 = document.getElementById('topProductsChart').getContext('2d');
+            var productChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: thongKeSanPham.map(item => item.TenSP),
+                    datasets: [{
+                        data: thongKeSanPham.map(item => item.TongTien),
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 206, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)',
+                            'rgba(199, 199, 199, 0.7)',
+                            'rgba(83, 102, 255, 0.7)',
+                            'rgba(40, 159, 64, 0.7)',
+                            'rgba(210, 199, 199, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(199, 199, 199, 1)',
+                            'rgba(83, 102, 255, 1)',
+                            'rgba(40, 159, 64, 1)',
+                            'rgba(210, 199, 199, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    var label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed.toLocaleString('vi-VN') + ' đ';
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

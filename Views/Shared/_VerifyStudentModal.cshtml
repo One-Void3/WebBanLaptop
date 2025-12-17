@@ -1,0 +1,152 @@
+﻿
+@model Web_Ban_Laptop.tblNguoiDung
+
+<div class="modal fade" id="verifyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Cập nhật trạng thái Sinh viên</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="d-flex align-items-center mb-3 p-2 bg-light rounded">
+                    <div class="fw-bold me-2">@Model.HoTen</div>
+                    <div class="text-muted small">(@Model.Email)</div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.AnhTheSinhVien))
+                {
+                    <div class="mb-3 text-center">
+                        <small class="text-muted d-block mb-1">Hình ảnh đã gửi:</small>
+                        <div class="d-flex justify-content-center gap-2">
+                            @foreach (var img in Model.AnhTheSinhVien.Split(';'))
+                            {
+                                if (!string.IsNullOrEmpty(img))
+                                {
+                                    <img src="~/Content/StudentCards/@img"
+                                         class="img-thumbnail"
+                                         style="height: 100px; cursor: zoom-in"
+                                         onclick="window.open(this.src, '_blank')" />
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning py-2 small text-center">
+                        <i class="fas fa-exclamation-triangle"></i> Người dùng chưa gửi ảnh xác thực
+                    </div>
+                }
+
+                <hr />
+
+                <h6 class="fw-bold mb-2">Chọn trạng thái mới:</h6>
+                <div class="list-group">
+                    <label class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
+                        <input class="form-check-input me-3" type="radio" name="statusOption" value="0"
+                               @(Model.TrangThaiSV == 0 || Model.TrangThaiSV == null ? "checked" : "")>
+                        <div>
+                            <span class="fw-bold text-secondary">Chưa xác thực</span>
+                            <small class="d-block text-muted" style="font-size: 11px">User thường, chưa gửi hồ sơ</small>
+                        </div>
+                    </label>
+
+                    <label class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
+                        <input class="form-check-input me-3" type="radio" name="statusOption" value="1"
+                               @(Model.TrangThaiSV == 1 ? "checked" : "")>
+                        <div>
+                            <span class="fw-bold text-warning">Chờ duyệt</span>
+                            <small class="d-block text-muted" style="font-size: 11px">Đang đợi Admin kiểm tra</small>
+                        </div>
+                    </label>
+
+                    <label class="list-group-item list-group-item-action cursor-pointer">
+                        <div class="d-flex align-items-center">
+                            <input class="form-check-input me-3" type="radio" name="statusOption" value="2"
+                                   id="radioApprove"
+                                   @(Model.TrangThaiSV == 2 ? "checked" : "")
+                                   onchange="toggleMssvInput(this)">
+                            <div>
+                                <span class="fw-bold text-success">Đã xác thực</span>
+                                <small class="d-block text-muted" style="font-size: 11px">Đã là Sinh viên (Được giảm giá)</small>
+                            </div>
+                        </div>
+
+                        <div id="mssvInputArea" class="mt-2 ms-4" style="display: none;">
+                            <input type="text" id="inputMSSV" class="form-control form-control-sm"
+                                   placeholder="Nhập Mã Số Sinh Viên trên thẻ..."
+                                   value="@Model.MaSinhVien"> <small class="text-danger" style="font-size: 10px;">* Bắt buộc nhập để chống gian lận</small>
+                        </div>
+                    </label>
+
+                    <label class="list-group-item list-group-item-action d-flex align-items-center cursor-pointer">
+                        <input class="form-check-input me-3" type="radio" name="statusOption" value="3"
+                               @(Model.TrangThaiSV == 3 ? "checked" : "")>
+                        <div>
+                            <span class="fw-bold text-danger">Bị từ chối</span>
+                            <small class="d-block text-muted" style="font-size: 11px">Hồ sơ không hợp lệ</small>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" onclick="saveStatus(@Model.IDND)">
+                    <i class="fas fa-save"></i> Lưu trạng thái
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function saveStatus(userId) {
+        // Lấy giá trị radio đang được chọn
+        var selectedStatus = $('input[name="statusOption"]:checked').val();
+
+        // Gọi hàm submitVerify ở trang cha (TrangChu.cshtml)
+        submitVerify(userId, selectedStatus);
+    }
+</script>
+
+<script>
+    function toggleMssvInput(radio) {
+        // Nếu chọn "Đã xác thực" (value = 2) thì hiện ô nhập, ngược lại thì ẩn
+        if (radio.value == "2") {
+            $('#mssvInputArea').slideDown();
+        } else {
+            $('#mssvInputArea').slideUp();
+        }
+
+        // Cập nhật lại logic cho các radio khác (nếu bạn click radio khác)
+        $('input[name="statusOption"]').not(radio).each(function () {
+            if (this.checked && this.value != "2") $('#mssvInputArea').slideUp();
+        });
+    }
+
+    // Chạy một lần lúc mở modal để check trạng thái ban đầu
+    $(document).ready(function () {
+        if ($('#radioApprove').is(':checked')) {
+            $('#mssvInputArea').show();
+        }
+    });
+
+    // Sửa lại hàm saveStatus để gửi kèm MSSV
+    function saveStatus(userId) {
+        var selectedStatus = $('input[name="statusOption"]:checked').val();
+        var mssv = $('#inputMSSV').val();
+
+        // Validate: Nếu chọn Duyệt (2) mà không nhập MSSV thì chặn lại
+        if (selectedStatus == "2" && !mssv.trim()) {
+            alert("Vui lòng nhập Mã Số Sinh Viên ghi trên thẻ!");
+            $('#inputMSSV').focus();
+            return;
+        }
+
+        // Gọi hàm submitVerify (đã sửa đổi bên dưới)
+        submitVerify(userId, selectedStatus, mssv);
+    }
+</script>

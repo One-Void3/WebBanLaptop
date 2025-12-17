@@ -1,0 +1,332 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="QL_LapTopModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="tblChiTietDH">
+    <Key>
+      <PropertyRef Name="MaCTDH" />
+    </Key>
+    <Property Name="MaCTDH" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="MaDH" Type="int" />
+    <Property Name="IDSP" Type="int" />
+    <Property Name="GiaBan" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="SoLuong" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="tblDanhGia">
+    <Key>
+      <PropertyRef Name="MaDG" />
+    </Key>
+    <Property Name="MaDG" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="IDSP" Type="int" />
+    <Property Name="IDND" Type="int" />
+    <Property Name="TenNguoiDG" Type="nvarchar" MaxLength="100" />
+    <Property Name="SoSao" Type="int" />
+    <Property Name="BinhLuan" Type="nvarchar" MaxLength="500" />
+    <Property Name="NgayDanhGia" Type="datetime" />
+  </EntityType>
+  <EntityType Name="tblDanhMuc">
+    <Key>
+      <PropertyRef Name="MaDM" />
+    </Key>
+    <Property Name="MaDM" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenDM" Type="nvarchar" MaxLength="100" />
+    <Property Name="MoTa" Type="nvarchar" MaxLength="1000" />
+  </EntityType>
+  <EntityType Name="tblDonHang">
+    <Key>
+      <PropertyRef Name="MaDH" />
+    </Key>
+    <Property Name="MaDH" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="IDND" Type="int" />
+    <Property Name="TenNguoiNhan" Type="nvarchar" MaxLength="100" />
+    <Property Name="SDTNguoiNhan" Type="varchar" MaxLength="20" />
+    <Property Name="EmailNguoiNhan" Type="nvarchar" MaxLength="100" />
+    <Property Name="NgayDH" Type="date" Nullable="false" />
+    <Property Name="DiaChiGiaoHang" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="TongTien" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="GhiChu" Type="nvarchar" MaxLength="500" />
+    <Property Name="TrangThaiDH" Type="nvarchar" MaxLength="50" />
+    <Property Name="PhiVanChuyen" Type="decimal" Precision="18" Scale="2" />
+  </EntityType>
+  <EntityType Name="tblHinAnh">
+    <Key>
+      <PropertyRef Name="MaHA" />
+    </Key>
+    <Property Name="MaHA" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="IDSP" Type="int" />
+    <Property Name="HinhAnh" Type="nvarchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="tblLienHe">
+    <Key>
+      <PropertyRef Name="MaLH" />
+    </Key>
+    <Property Name="MaLH" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="IDND" Type="int" />
+    <Property Name="NgayLH" Type="datetime" />
+    <Property Name="GioTinhNgLH" Type="nvarchar" MaxLength="10" />
+    <Property Name="EmailNgLH" Type="nvarchar" MaxLength="255" />
+    <Property Name="SDTNgLH" Type="varchar" MaxLength="20" />
+    <Property Name="VanBanLH" Type="nvarchar" MaxLength="500" />
+  </EntityType>
+  <EntityType Name="tblNguoiDung">
+    <Key>
+      <PropertyRef Name="IDND" />
+    </Key>
+    <Property Name="IDND" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="HoTen" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" />
+    <Property Name="SDT" Type="varchar" MaxLength="20" />
+    <Property Name="MaSinhVien" Type="varchar" MaxLength="20" />
+    <Property Name="Email" Type="varchar" MaxLength="255" Nullable="false" />
+    <Property Name="EmailSinhVien" Type="nvarchar" MaxLength="250" />
+    <Property Name="AnhTheSinhVien" Type="nvarchar(max)" />
+    <Property Name="TrangThaiSV" Type="int" />
+    <Property Name="MatKhau" Type="varchar" MaxLength="255" Nullable="false" />
+    <Property Name="NgaySinh" Type="date" />
+    <Property Name="DiaChi" Type="nvarchar" MaxLength="255" />
+    <Property Name="VaiTro" Type="nvarchar" MaxLength="50" />
+    <Property Name="ResetPasswordToken" Type="varchar" MaxLength="100" />
+    <Property Name="ResetPasswordExpiry" Type="datetime" />
+    <Property Name="DataGioHang" Type="nvarchar(max)" />
+  </EntityType>
+  <EntityType Name="tblSanPham">
+    <Key>
+      <PropertyRef Name="IDSP" />
+    </Key>
+    <Property Name="IDSP" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="MaTH" Type="int" />
+    <Property Name="TenSP" Type="nvarchar" MaxLength="255" Nullable="false" />
+    <Property Name="AnhDaiDienSP" Type="nvarchar" MaxLength="255" />
+    <Property Name="Gia" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="GiamGia" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="DacDiemNoiBat" Type="nvarchar" MaxLength="1000" />
+    <Property Name="CardDoHoa" Type="nvarchar" MaxLength="500" />
+    <Property Name="LoaiRAM" Type="nvarchar" MaxLength="500" />
+    <Property Name="DungLuongRAM" Type="nvarchar" MaxLength="50" />
+    <Property Name="SoKheRAM" Type="nvarchar" MaxLength="500" />
+    <Property Name="OCung" Type="nvarchar" MaxLength="500" />
+    <Property Name="CongNgheManHinh" Type="nvarchar" MaxLength="500" />
+    <Property Name="KichThuocManHinh" Type="nvarchar" MaxLength="20" />
+    <Property Name="DoPhanGiaiManHinh" Type="nvarchar" MaxLength="50" />
+    <Property Name="Pin" Type="nvarchar" MaxLength="500" />
+    <Property Name="HeDieuHanh" Type="nvarchar" MaxLength="500" />
+    <Property Name="LoaiCPU" Type="nvarchar" MaxLength="500" />
+    <Property Name="CongGiaoTiep" Type="nvarchar" MaxLength="500" />
+    <Property Name="SoLuongTonKho" Type="int" />
+  </EntityType>
+  <EntityType Name="tblSanPham_DanhMuc">
+    <Key>
+      <PropertyRef Name="IDSPDM" />
+    </Key>
+    <Property Name="IDSPDM" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="IDSP" Type="int" Nullable="false" />
+    <Property Name="MaDM" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="tblThanhToan">
+    <Key>
+      <PropertyRef Name="MaTT" />
+    </Key>
+    <Property Name="MaTT" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="MaDH" Type="int" />
+    <Property Name="PhuongThucTT" Type="nvarchar" MaxLength="50" />
+    <Property Name="NgayTT" Type="date" />
+    <Property Name="ThanhTien" Type="decimal" Precision="18" Scale="2" />
+    <Property Name="TrangThaiTT" Type="nvarchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="tblThuongHieu">
+    <Key>
+      <PropertyRef Name="MaTH" />
+    </Key>
+    <Property Name="MaTH" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TenTH" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="QuocGia" Type="nvarchar" MaxLength="100" />
+    <Property Name="MoTa" Type="nvarchar" MaxLength="1000" />
+  </EntityType>
+  <Association Name="FK_SPD_DanhMuc">
+    <End Role="tblDanhMuc" Type="Self.tblDanhMuc" Multiplicity="1" />
+    <End Role="tblSanPham_DanhMuc" Type="Self.tblSanPham_DanhMuc" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblDanhMuc">
+        <PropertyRef Name="MaDM" />
+      </Principal>
+      <Dependent Role="tblSanPham_DanhMuc">
+        <PropertyRef Name="MaDM" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_SPD_SanPham">
+    <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="1" />
+    <End Role="tblSanPham_DanhMuc" Type="Self.tblSanPham_DanhMuc" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblSanPham">
+        <PropertyRef Name="IDSP" />
+      </Principal>
+      <Dependent Role="tblSanPham_DanhMuc">
+        <PropertyRef Name="IDSP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblChiTietDH_tblDonHang">
+    <End Role="tblDonHang" Type="Self.tblDonHang" Multiplicity="0..1" />
+    <End Role="tblChiTietDH" Type="Self.tblChiTietDH" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblDonHang">
+        <PropertyRef Name="MaDH" />
+      </Principal>
+      <Dependent Role="tblChiTietDH">
+        <PropertyRef Name="MaDH" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblChiTietDH_tblSanPham">
+    <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="0..1" />
+    <End Role="tblChiTietDH" Type="Self.tblChiTietDH" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblSanPham">
+        <PropertyRef Name="IDSP" />
+      </Principal>
+      <Dependent Role="tblChiTietDH">
+        <PropertyRef Name="IDSP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblDanhGia_tblNguoiDung">
+    <End Role="tblNguoiDung" Type="Self.tblNguoiDung" Multiplicity="0..1" />
+    <End Role="tblDanhGia" Type="Self.tblDanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblNguoiDung">
+        <PropertyRef Name="IDND" />
+      </Principal>
+      <Dependent Role="tblDanhGia">
+        <PropertyRef Name="IDND" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblDanhGia_tblSanPham">
+    <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="0..1" />
+    <End Role="tblDanhGia" Type="Self.tblDanhGia" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblSanPham">
+        <PropertyRef Name="IDSP" />
+      </Principal>
+      <Dependent Role="tblDanhGia">
+        <PropertyRef Name="IDSP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblDonHang_tblNguoiDung">
+    <End Role="tblNguoiDung" Type="Self.tblNguoiDung" Multiplicity="0..1" />
+    <End Role="tblDonHang" Type="Self.tblDonHang" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblNguoiDung">
+        <PropertyRef Name="IDND" />
+      </Principal>
+      <Dependent Role="tblDonHang">
+        <PropertyRef Name="IDND" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblHinAnh_tblSanPham">
+    <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="0..1" />
+    <End Role="tblHinAnh" Type="Self.tblHinAnh" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblSanPham">
+        <PropertyRef Name="IDSP" />
+      </Principal>
+      <Dependent Role="tblHinAnh">
+        <PropertyRef Name="IDSP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblLienHe_tblNguoiDung">
+    <End Role="tblNguoiDung" Type="Self.tblNguoiDung" Multiplicity="0..1" />
+    <End Role="tblLienHe" Type="Self.tblLienHe" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblNguoiDung">
+        <PropertyRef Name="IDND" />
+      </Principal>
+      <Dependent Role="tblLienHe">
+        <PropertyRef Name="IDND" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblSanPham_tblThuongHieu">
+    <End Role="tblThuongHieu" Type="Self.tblThuongHieu" Multiplicity="0..1" />
+    <End Role="tblSanPham" Type="Self.tblSanPham" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblThuongHieu">
+        <PropertyRef Name="MaTH" />
+      </Principal>
+      <Dependent Role="tblSanPham">
+        <PropertyRef Name="MaTH" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tblThanhToan_tblDonHang">
+    <End Role="tblDonHang" Type="Self.tblDonHang" Multiplicity="0..1" />
+    <End Role="tblThanhToan" Type="Self.tblThanhToan" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tblDonHang">
+        <PropertyRef Name="MaDH" />
+      </Principal>
+      <Dependent Role="tblThanhToan">
+        <PropertyRef Name="MaDH" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="QL_LapTopModelStoreContainer">
+    <EntitySet Name="tblChiTietDH" EntityType="Self.tblChiTietDH" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblDanhGia" EntityType="Self.tblDanhGia" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblDanhMuc" EntityType="Self.tblDanhMuc" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblDonHang" EntityType="Self.tblDonHang" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblHinAnh" EntityType="Self.tblHinAnh" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblLienHe" EntityType="Self.tblLienHe" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblNguoiDung" EntityType="Self.tblNguoiDung" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblSanPham" EntityType="Self.tblSanPham" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblSanPham_DanhMuc" EntityType="Self.tblSanPham_DanhMuc" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblThanhToan" EntityType="Self.tblThanhToan" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="tblThuongHieu" EntityType="Self.tblThuongHieu" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK_SPD_DanhMuc" Association="Self.FK_SPD_DanhMuc">
+      <End Role="tblDanhMuc" EntitySet="tblDanhMuc" />
+      <End Role="tblSanPham_DanhMuc" EntitySet="tblSanPham_DanhMuc" />
+    </AssociationSet>
+    <AssociationSet Name="FK_SPD_SanPham" Association="Self.FK_SPD_SanPham">
+      <End Role="tblSanPham" EntitySet="tblSanPham" />
+      <End Role="tblSanPham_DanhMuc" EntitySet="tblSanPham_DanhMuc" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblChiTietDH_tblDonHang" Association="Self.FK_tblChiTietDH_tblDonHang">
+      <End Role="tblDonHang" EntitySet="tblDonHang" />
+      <End Role="tblChiTietDH" EntitySet="tblChiTietDH" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblChiTietDH_tblSanPham" Association="Self.FK_tblChiTietDH_tblSanPham">
+      <End Role="tblSanPham" EntitySet="tblSanPham" />
+      <End Role="tblChiTietDH" EntitySet="tblChiTietDH" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblDanhGia_tblNguoiDung" Association="Self.FK_tblDanhGia_tblNguoiDung">
+      <End Role="tblNguoiDung" EntitySet="tblNguoiDung" />
+      <End Role="tblDanhGia" EntitySet="tblDanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblDanhGia_tblSanPham" Association="Self.FK_tblDanhGia_tblSanPham">
+      <End Role="tblSanPham" EntitySet="tblSanPham" />
+      <End Role="tblDanhGia" EntitySet="tblDanhGia" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblDonHang_tblNguoiDung" Association="Self.FK_tblDonHang_tblNguoiDung">
+      <End Role="tblNguoiDung" EntitySet="tblNguoiDung" />
+      <End Role="tblDonHang" EntitySet="tblDonHang" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblHinAnh_tblSanPham" Association="Self.FK_tblHinAnh_tblSanPham">
+      <End Role="tblSanPham" EntitySet="tblSanPham" />
+      <End Role="tblHinAnh" EntitySet="tblHinAnh" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblLienHe_tblNguoiDung" Association="Self.FK_tblLienHe_tblNguoiDung">
+      <End Role="tblNguoiDung" EntitySet="tblNguoiDung" />
+      <End Role="tblLienHe" EntitySet="tblLienHe" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblSanPham_tblThuongHieu" Association="Self.FK_tblSanPham_tblThuongHieu">
+      <End Role="tblThuongHieu" EntitySet="tblThuongHieu" />
+      <End Role="tblSanPham" EntitySet="tblSanPham" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tblThanhToan_tblDonHang" Association="Self.FK_tblThanhToan_tblDonHang">
+      <End Role="tblDonHang" EntitySet="tblDonHang" />
+      <End Role="tblThanhToan" EntitySet="tblThanhToan" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

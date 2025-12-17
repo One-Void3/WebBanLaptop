@@ -144,8 +144,16 @@
 
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Tạm tính:</span>
-                            <span class="fw-bold">@string.Format("{0:N0}", ViewBag.Total) ₫</span>
+                            <span class="fw-bold">@string.Format("{0:N0}", ViewBag.TongTienGoc) ₫</span>
                         </div>
+
+                        @if (ViewBag.GiamGia > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-success"><i class="fas fa-graduation-cap"></i> Ưu đãi SV (-5%):</span>
+                                <span class="text-success fw-bold">-@string.Format("{0:N0}", ViewBag.GiamGia) ₫</span>
+                            </div>
+                        }
 
                         <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
                             <span class="text-muted">Phí vận chuyển:</span>
@@ -168,6 +176,7 @@
                     </div>
                 </div>
             </div>
+
         </div>
     }
 </div>

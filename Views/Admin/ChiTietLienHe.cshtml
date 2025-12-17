@@ -1,0 +1,275 @@
+﻿@model Web_Ban_Laptop.tblLienHe
+@{
+    ViewBag.Title = "ChiTietLienHe";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .contact-detail-card {
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .contact-info-item {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .contact-message-content {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .customer-badge {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Chi tiết liên hệ</h1>
+        <p>Thông tin chi tiết tin nhắn từ khách hàng</p>
+    </div>
+    <a href="@Url.Action("TrangLienHe", "Admin")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="contact-detail-card">
+            <!-- Thông tin liên hệ -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="contact-info-item">
+                        <div class="text-muted small mb-1">Ngày gửi</div>
+                        <div class="fw-bold">
+                            <i class="far fa-clock me-2"></i>
+                            @(Model.NgayLH?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="contact-info-item">
+                        <div class="text-muted small mb-1">Mã liên hệ</div>
+                        <div class="fw-bold">#@Model.MaLH</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin người gửi -->
+            <h5 class="mb-3"><i class="fas fa-user me-2"></i>Thông tin người gửi</h5>
+            <div class="row mb-4">
+                @if (!string.IsNullOrEmpty(Model.GioTinhNgLH))
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="text-muted small mb-1">Giới tính</div>
+                        <div class="fw-bold">@Model.GioTinhNgLH</div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.EmailNgLH))
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="text-muted small mb-1">Email</div>
+                        <div class="fw-bold">
+                            <i class="far fa-envelope me-2"></i>
+                            @Model.EmailNgLH
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.SDTNgLH))
+                {
+                    <div class="col-md-6 mb-3">
+                        <div class="text-muted small mb-1">Số điện thoại</div>
+                        <div class="fw-bold">
+                            <i class="fas fa-phone me-2"></i>
+                            @Model.SDTNgLH
+                        </div>
+                    </div>
+                }
+                @if (Model.IDND.HasValue)
+                {
+                    <div class="col-md-12 mb-3">
+                        <div class="text-muted small mb-1">Trạng thái</div>
+                        <span class="customer-badge">
+                            <i class="fas fa-user-check me-1"></i>
+                            Khách hàng đã đăng ký (ID: @Model.IDND)
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-12 mb-3">
+                        <div class="text-muted small mb-1">Trạng thái</div>
+                        <span class="customer-badge" style="background:#f3f4f6; color:#374151">
+                            <i class="fas fa-user me-1"></i>
+                            Khách hàng chưa đăng ký
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <!-- Nội dung tin nhắn -->
+            <h5 class="mb-3"><i class="fas fa-comment me-2"></i>Nội dung tin nhắn</h5>
+            <div class="contact-message-content mb-4">
+                @Model.VanBanLH
+            </div>
+
+            <!-- Các nút hành động -->
+            <div class="d-flex justify-content-between mt-4">
+                <div>
+                    <button class="btn btn-primary" onclick="markAsRead(@Model.MaLH)">
+                        <i class="fas fa-check me-2"></i>Đánh dấu đã đọc
+                    </button>
+                </div>
+                <div>
+                    <button class="btn btn-outline-secondary me-2" onclick="openReplyModal(@Model.MaLH, '@Model.EmailNgLH')">
+                        <i class="fas fa-reply me-2"></i>Phản hồi
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteContact(@Model.MaLH)">
+                        <i class="fas fa-trash me-2"></i>Xóa liên hệ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal phản hồi -->
+<div class="modal fade" id="replyModal" tabindex="-1" aria-labelledby="replyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="replyModalLabel">Phản hồi liên hệ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="replyForm">
+                    <input type="hidden" id="replyLienHeId" />
+                    <div class="mb-3">
+                        <label for="recipientEmail" class="form-label">Đến</label>
+                        <input type="email" class="form-control" id="recipientEmail" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="replyMessage" class="form-label">Nội dung phản hồi</label>
+                        <textarea class="form-control" id="replyMessage" rows="5" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="sendReply()">Gửi phản hồi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function markAsRead(id) {
+            $.ajax({
+                url: '@Url.Action("DanhDauDaDoc", "Admin")',
+                type: 'POST',
+                data: { id: id },
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: 'Đã đánh dấu là đã đọc',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                }
+            });
+        }
+
+        function deleteContact(id) {
+            Swal.fire({
+                title: 'Xóa liên hệ?',
+                text: "Bạn có chắc muốn xóa liên hệ này?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("XoaLienHe", "Admin")',
+                        type: 'POST',
+                        data: { id: id },
+                        success: function (response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Đã xóa!',
+                                    text: response.message,
+                                    icon: 'success',
+                                    timer: 1500,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.href = '@Url.Action("TrangLienHe", "Admin")';
+                                });
+                            } else {
+                                Swal.fire('Lỗi!', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        function openReplyModal(id, email) {
+            document.getElementById('replyLienHeId').value = id;
+            document.getElementById('recipientEmail').value = email;
+            var replyModal = new bootstrap.Modal(document.getElementById('replyModal'));
+            replyModal.show();
+        }
+
+        function sendReply() {
+            var id = document.getElementById('replyLienHeId').value;
+            var message = document.getElementById('replyMessage').value;
+
+            if (!message.trim()) {
+                Swal.fire('Lỗi!', 'Vui lòng nhập nội dung phản hồi.', 'error');
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("GuiPhanHoi", "Admin")',
+                type: 'POST',
+                data: { id: id, noiDungPhanHoi: message },
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công!',
+                            text: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        }).then(() => {
+                            $('#replyModal').modal('hide');
+                        });
+                    } else {
+                        Swal.fire('Lỗi!', response.message, 'error');
+                    }
+                }
+            });
+        }
+    </script>
+}

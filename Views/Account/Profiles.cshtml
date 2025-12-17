@@ -257,6 +257,19 @@ else if (Model.TrangThaiSV == 1)
         <small>Mẹo: Bạn vẫn có thể xác thực ngay lập tức bằng Email Edu bên dưới.</small>
     </div>
 }
+else if (Model.TrangThaiSV == 3)
+{
+    // TRẠNG THÁI: BỊ TỪ CHỐI (Màu đỏ) - MỚI THÊM
+    <div class="alert alert-danger shadow-sm border-0">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-times-circle fs-4 me-3"></i>
+            <div>
+                <h6 class="fw-bold mb-0">Hồ sơ đã bị từ chối</h6>
+                <small>Hình ảnh hoặc thông tin bạn cung cấp không hợp lệ. Vui lòng gửi lại hồ sơ mới bên dưới.</small>
+            </div>
+        </div>
+    </div>
+}
 
 @if (Model.TrangThaiSV != 2) // Chỉ hiện form nếu chưa được duyệt
 {

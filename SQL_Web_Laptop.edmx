@@ -5,16 +5,6 @@
     <!-- SSDL content -->
     <edmx:StorageModels>
       <Schema Namespace="QL_LapTopModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
-        <EntityType Name="sysdiagrams">
-          <Key>
-            <PropertyRef Name="diagram_id" />
-          </Key>
-          <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
-          <Property Name="principal_id" Type="int" Nullable="false" />
-          <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
-          <Property Name="version" Type="int" />
-          <Property Name="definition" Type="varbinary(max)" />
-        </EntityType>
         <EntityType Name="tblChiTietDH">
           <Key>
             <PropertyRef Name="MaCTDH" />
@@ -89,6 +79,7 @@
           <Property Name="HoTen" Type="nvarchar" MaxLength="100" Nullable="false" />
           <Property Name="GioiTinh" Type="nvarchar" MaxLength="10" />
           <Property Name="SDT" Type="varchar" MaxLength="20" />
+          <Property Name="MaSinhVien" Type="varchar" MaxLength="20" />
           <Property Name="Email" Type="varchar" MaxLength="255" Nullable="false" />
           <Property Name="EmailSinhVien" Type="nvarchar" MaxLength="250" />
           <Property Name="AnhTheSinhVien" Type="nvarchar(max)" />
@@ -287,7 +278,6 @@
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="QL_LapTopModelStoreContainer">
-          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tblChiTietDH" EntityType="Self.tblChiTietDH" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tblDanhGia" EntityType="Self.tblDanhGia" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tblDanhMuc" EntityType="Self.tblDanhMuc" Schema="dbo" store:Type="Tables" />
@@ -349,16 +339,6 @@
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="QL_LapTopModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
-        <EntityType Name="sysdiagram">
-          <Key>
-            <PropertyRef Name="diagram_id" />
-          </Key>
-          <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="principal_id" Type="Int32" Nullable="false" />
-          <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="version" Type="Int32" />
-          <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
-        </EntityType>
         <EntityType Name="tblChiTietDH">
           <Key>
             <PropertyRef Name="MaCTDH" />
@@ -443,6 +423,7 @@
           <Property Name="HoTen" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="GioiTinh" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
           <Property Name="SDT" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="MaSinhVien" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="Email" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="EmailSinhVien" Type="String" MaxLength="250" FixedLength="false" Unicode="true" />
           <Property Name="AnhTheSinhVien" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
@@ -653,7 +634,6 @@
           </ReferentialConstraint>
         </Association>
         <EntityContainer Name="QL_LapTopEntities1" annotation:LazyLoadingEnabled="true">
-          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagram" />
           <EntitySet Name="tblChiTietDHs" EntityType="Self.tblChiTietDH" />
           <EntitySet Name="tblDanhGias" EntityType="Self.tblDanhGia" />
           <EntitySet Name="tblDanhMucs" EntityType="Self.tblDanhMuc" />
@@ -716,17 +696,6 @@
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
         <EntityContainerMapping StorageEntityContainer="QL_LapTopModelStoreContainer" CdmEntityContainer="QL_LapTopEntities1">
-          <EntitySetMapping Name="sysdiagrams">
-            <EntityTypeMapping TypeName="QL_LapTopModel.sysdiagram">
-              <MappingFragment StoreEntitySet="sysdiagrams">
-                <ScalarProperty Name="name" ColumnName="name" />
-                <ScalarProperty Name="principal_id" ColumnName="principal_id" />
-                <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
-                <ScalarProperty Name="version" ColumnName="version" />
-                <ScalarProperty Name="definition" ColumnName="definition" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="tblChiTietDHs">
             <EntityTypeMapping TypeName="QL_LapTopModel.tblChiTietDH">
               <MappingFragment StoreEntitySet="tblChiTietDH">
@@ -806,6 +775,7 @@
                 <ScalarProperty Name="HoTen" ColumnName="HoTen" />
                 <ScalarProperty Name="GioiTinh" ColumnName="GioiTinh" />
                 <ScalarProperty Name="SDT" ColumnName="SDT" />
+                <ScalarProperty Name="MaSinhVien" ColumnName="MaSinhVien" />
                 <ScalarProperty Name="Email" ColumnName="Email" />
                 <ScalarProperty Name="EmailSinhVien" ColumnName="EmailSinhVien" />
                 <ScalarProperty Name="AnhTheSinhVien" ColumnName="AnhTheSinhVien" />

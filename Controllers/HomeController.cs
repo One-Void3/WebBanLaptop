@@ -248,7 +248,9 @@ namespace Web_Ban_Laptop.Controllers
         // =================== CHI TIẾT SẢN PHẨM ===================
         public ActionResult Detail(int id)
         {
-            var sp = db.tblSanPhams.Find(id);
+            // 1. SỬA LẠI: Lấy sản phẩm KÈM LUÔN danh sách ảnh (Include) ngay từ đầu
+            // Lưu ý: .Find() không hỗ trợ Include, nên phải dùng .FirstOrDefault()
+            var sp = db.tblSanPhams.Include("tblHinAnhs").FirstOrDefault(x => x.IDSP == id);
             if (sp == null) return HttpNotFound();
 
             // --- LOGIC CŨ (Giữ nguyên) ---
@@ -296,7 +298,7 @@ namespace Web_Ban_Laptop.Controllers
 
             ViewBag.CanReview = canReview;
             ViewBag.ReviewMessage = reviewMessage;
-
+            
             return View(sp);
         }
 

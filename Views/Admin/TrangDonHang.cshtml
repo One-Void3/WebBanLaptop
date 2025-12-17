@@ -1,0 +1,288 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblDonHang>
+@{
+    ViewBag.Title = "Đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-delivered {
+        background-color: #c3e6cb;
+        color: #155724;
+    }
+
+    .action-dropdown {
+        min-width: 120px;
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 15px;
+    }
+
+    .stat-number {
+        font-size: 24px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Thêm style cho định dạng tiền và ngày */
+    .currency-format {
+        font-weight: bold;
+        color: #2563eb;
+    }
+
+    .date-format {
+        font-family: monospace;
+        color: #6b7280;
+    }
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Quản lý đơn hàng</h1>
+        <p>Xem và quản lý tất cả đơn hàng của khách hàng</p>
+    </div>
+</div>
+
+<!-- Thống kê nhanh -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-number">@ViewBag.TongSoDonHang</div>
+            <div class="stat-label">Tổng đơn hàng</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            @{
+                var donChoXuLy = Model.Count(d => d.TrangThaiDH == "Đang chờ xử lý");
+            }
+            <div class="stat-number">@donChoXuLy</div>
+            <div class="stat-label">Đang chờ xử lý</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            @{
+                var donDaXuLy = Model.Count(d => d.TrangThaiDH == "Đã xử lý");
+            }
+            <div class="stat-number">@donDaXuLy</div>
+            <div class="stat-label">Đã xử lý</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            @{
+                var donHoanThanh = Model.Count(d => d.TrangThaiDH == "Hoàn thành");
+            }
+            <div class="stat-number">@donHoanThanh</div>
+            <div class="stat-label">Hoàn thành</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng đơn hàng -->
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Mã đơn hàng</th>
+                <th>Ngày đặt</th>
+                <th>Khách hàng</th>
+                <th>Số điện thoại</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var donHang in Model)
+            {
+                <tr>
+                    <td>#@donHang.MaDH</td>
+                    <td class="date-format">@(donHang.NgayDH != null ? donHang.NgayDH.ToString("dd/MM/yyyy HH:mm") : "N/A")</td>
+                    <td>@donHang.TenNguoiNhan</td>
+                    <td>@donHang.SDTNguoiNhan</td>
+                    <td class="currency-format">@(donHang.TongTien != null ? donHang.TongTien.Value.ToString("N0") + " đ" : "0 đ")</td>
+                    <td>
+                        @{
+                            var statusClass = "";
+                            if (donHang.TrangThaiDH == "Đang chờ xử lý")
+                            {
+                                statusClass = "status-pending";
+                            }
+                            else if (donHang.TrangThaiDH == "Đã xử lý")
+                            {
+                                statusClass = "status-delivered";
+                            }
+                            else
+                            {
+                                // Nếu có trạng thái khác, mặc định về "Đang chờ xử lý"
+                                donHang.TrangThaiDH = "Đang chờ xử lý";
+                                statusClass = "status-pending";
+                            }
+                        }
+                        <span class="status-badge @statusClass">@donHang.TrangThaiDH</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="@Url.Action("ChiTietDonHang", "Admin", new { id = donHang.MaDH })"
+                               class="action-btn" title="Xem chi tiết">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <button class="action-btn edit" onclick="toggleOrderStatus(@donHang.MaDH, '@donHang.TrangThaiDH')"
+                                    title="Đổi trạng thái">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Thống kê theo danh mục -->
+<div class="row mt-5">
+    <div class="col-md-6">
+        <div class="table-wrapper">
+            <h4 class="mb-3">Thống kê theo danh mục</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Danh mục</th>
+                        <th>Số đơn hàng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.ThongKeDanhMuc != null)
+                    {
+                        foreach (var item in ViewBag.ThongKeDanhMuc as List<Web_Ban_Laptop.Models.ThongKeDanhMucModel>)
+                        {
+                            <tr>
+                                <td>@item.TenDM</td>
+                                <td>@item.SoLuongDon</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="2" class="text-center text-muted">Chưa có dữ liệu thống kê</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="table-wrapper">
+            <h4 class="mb-3">Top 10 sản phẩm bán chạy</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Số đơn</th>
+                        <th>Tổng số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (ViewBag.ThongKeSanPham != null)
+                    {
+                        foreach (var item in ViewBag.ThongKeSanPham as List<Web_Ban_Laptop.Models.ThongKeSanPhamModel>)
+                        {
+                            <tr>
+                                <td>@item.TenSP</td>
+                                <td>@item.SoLuongDon</td>
+                                <td>@item.TongSoLuong</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">Chưa có dữ liệu thống kê</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Thêm SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function toggleOrderStatus(maDH, currentStatus) {
+        Swal.fire({
+            title: 'Đổi trạng thái đơn hàng',
+            html: `
+                <div class="mb-3">
+                    <label class="form-label">Chọn trạng thái mới:</label>
+                    <select id="statusSelect" class="form-select">
+                        <option value="Đang chờ xử lý" ${currentStatus === 'Đang chờ xử lý' ? 'selected' : ''}>Đang chờ xử lý</option>
+                        <option value="Đã xử lý" ${currentStatus === 'Đã xử lý' ? 'selected' : ''}>Đã xử lý</option>
+                    </select>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Cập nhật',
+            cancelButtonText: 'Hủy',
+            preConfirm: () => {
+                const newStatus = document.getElementById('statusSelect').value;
+                return { newStatus: newStatus };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const newStatus = result.value.newStatus;
+
+                $.ajax({
+                    url: '@Url.Action("CapNhatTrangThaiDH", "Admin")',
+                    type: 'POST',
+                    data: { maDH: maDH, trangThaiMoi: newStatus },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire('Lỗi!', response.message, 'error');
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Lỗi!', 'Có lỗi xảy ra khi cập nhật', 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>

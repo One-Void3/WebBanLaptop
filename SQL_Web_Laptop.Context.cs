@@ -25,7 +25,6 @@ namespace Web_Ban_Laptop
             throw new UnintentionalCodeFirstException();
         }
     
-        public virtual DbSet<sysdiagram> sysdiagrams { get; set; }
         public virtual DbSet<tblChiTietDH> tblChiTietDHs { get; set; }
         public virtual DbSet<tblDanhGia> tblDanhGias { get; set; }
         public virtual DbSet<tblDanhMuc> tblDanhMucs { get; set; }

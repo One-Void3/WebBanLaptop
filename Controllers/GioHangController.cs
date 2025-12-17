@@ -13,13 +13,53 @@ namespace Web_Ban_Laptop.Controllers
     {
         QL_LapTopEntities1 db = new QL_LapTopEntities1();
 
+        public void UpdateCartToDatabase()
+        {
+            if (Session["User"] != null)
+            {
+                var userSession = Session["User"] as tblNguoiDung;
+                var cart = Session["Cart"] as List<CartItem>;
+
+                // Nếu giỏ hàng null hoặc rỗng thì lưu chuỗi rỗng hoặc "[]"
+                if (cart == null) cart = new List<CartItem>();
+
+                string jsonCart = JsonConvert.SerializeObject(cart);
+
+                var userInDb = db.tblNguoiDungs.Find(userSession.IDND);
+                if (userInDb != null)
+                {
+                    userInDb.DataGioHang = jsonCart;
+                    db.SaveChanges(); // LƯU VÀO SQL
+                }
+            }
+        }
+
         // GET: GioHang
         public ActionResult Index()
         {
             var cart = Session["Cart"] as List<CartItem>;
             if (cart == null) cart = new List<CartItem>();
 
-            ViewBag.Total = cart.Sum(x => x.Gia * x.SoLuong);
+            // 1. Tính tổng tiền gốc
+            decimal tongTienGoc = cart.Sum(x => x.Gia * x.SoLuong);
+            decimal giamGia = 0;
+
+            // 2. Kiểm tra sinh viên
+            if (Session["User"] != null)
+            {
+                var user = Session["User"] as tblNguoiDung;
+                var userInDb = db.tblNguoiDungs.Find(user.IDND);
+
+                if (userInDb != null && userInDb.TrangThaiSV == 2)
+                {
+                    giamGia = tongTienGoc * 0.05m;
+                }
+            }
+
+            ViewBag.TongTienGoc = tongTienGoc;
+            ViewBag.GiamGia = giamGia;
+            ViewBag.Total = tongTienGoc - giamGia;
+
             return View(cart);
         }
 
@@ -29,24 +69,16 @@ namespace Web_Ban_Laptop.Controllers
             var product = db.tblSanPhams.Find(id);
             if (product == null) return HttpNotFound();
 
-            // 1. KIỂM TRA TỒN KHO
             if (product.SoLuongTonKho < qty)
             {
-                // Cách đơn giản nhất: Return thông báo lỗi hoặc script alert
                 return Content("<script>alert('Sản phẩm này chỉ còn " + product.SoLuongTonKho + " chiếc trong kho!'); window.history.back();</script>");
             }
 
-            var cart = Session["Cart"] as List<CartItem>;
-            if (cart == null)
-            {
-                cart = new List<CartItem>();
-            }
-
+            var cart = Session["Cart"] as List<CartItem> ?? new List<CartItem>();
             var item = cart.FirstOrDefault(x => x.IDSP == id);
+
             if (item == null)
             {
-                // 2. SỬA LỖI TÍNH GIÁ
-                // Nếu có giảm giá thì lấy Giá gốc - Giảm giá. Nếu không thì lấy Giá gốc.
                 decimal giaBan = product.Gia;
                 if (product.GiamGia > 0)
                 {
@@ -58,25 +90,24 @@ namespace Web_Ban_Laptop.Controllers
                     IDSP = product.IDSP,
                     TenSP = product.TenSP,
                     AnhDaiDienSP = product.AnhDaiDienSP,
-                    Gia = giaBan, // Đã dùng giá đúng
+                    Gia = giaBan,
                     SoLuong = qty
                 });
             }
             else
             {
-                // Kiểm tra lại tồn kho khi cộng dồn số lượng
                 if (product.SoLuongTonKho < (item.SoLuong + qty))
                 {
-                    return Content("<script>alert('Bạn đã có " + item.SoLuong + " sản phẩm trong giỏ. Kho chỉ còn " + product.SoLuongTonKho + " chiếc.'); window.history.back();</script>");
+                    return Content("<script>alert('Kho chỉ còn " + product.SoLuongTonKho + " chiếc.'); window.history.back();</script>");
                 }
                 item.SoLuong += qty;
             }
 
             Session["Cart"] = cart;
-            if (Session["User"] != null)
-            {
-                UpdateCartToDatabase();
-            }
+
+            // --- GỌI HÀM LƯU ---
+            UpdateCartToDatabase();
+
             return RedirectToAction("Index");
         }
 
@@ -84,37 +115,33 @@ namespace Web_Ban_Laptop.Controllers
         // 3. THÊM ACTION MUA NGAY (Cho nút "Mua ngay" ở trang Detail)
         public ActionResult BuyNow(int id)
         {
-            // Gọi lại hàm AddToCart để tái sử dụng logic thêm và check kho
-            // Lưu ý: AddToCart đang trả về Redirect, nên ta cần chỉnh sửa nhẹ hoặc copy logic.
-            // Để đơn giản, ta gọi AddToCart nhưng return về ThanhToan
-            
-            // Tự gọi logic thêm vào giỏ ở đây cho nhanh gọn:
             var product = db.tblSanPhams.Find(id);
             if (product == null) return HttpNotFound();
-            
-            // Check kho
-            if(product.SoLuongTonKho < 1) 
-                 return Content("<script>alert('Sản phẩm đã hết hàng!'); window.history.back();</script>");
+
+            if (product.SoLuongTonKho < 1)
+                return Content("<script>alert('Sản phẩm đã hết hàng!'); window.history.back();</script>");
 
             var cart = Session["Cart"] as List<CartItem> ?? new List<CartItem>();
             var item = cart.FirstOrDefault(x => x.IDSP == id);
-            
+
             if (item == null)
             {
-                 decimal giaBan = product.Gia - (product.GiamGia ?? 0);
-                 cart.Add(new CartItem {
-                     IDSP = product.IDSP,
-                     TenSP = product.TenSP,
-                     AnhDaiDienSP = product.AnhDaiDienSP,
-                     Gia = giaBan,
-                     SoLuong = 1
-                 });
+                decimal giaBan = product.Gia - (product.GiamGia ?? 0);
+                cart.Add(new CartItem
+                {
+                    IDSP = product.IDSP,
+                    TenSP = product.TenSP,
+                    AnhDaiDienSP = product.AnhDaiDienSP,
+                    Gia = giaBan,
+                    SoLuong = 1
+                });
             }
-            // Nếu đã có thì không cộng thêm hoặc cộng thêm tùy logic, ở đây giữ nguyên 1 để đi thanh toán
-            
+
             Session["Cart"] = cart;
-            
-            // Chuyển hướng ngay sang trang Thanh Toán
+
+            // --- GỌI HÀM LƯU ---
+            UpdateCartToDatabase();
+
             return RedirectToAction("Index", "ThanhToan");
         }
 
@@ -128,6 +155,9 @@ namespace Web_Ban_Laptop.Controllers
                 {
                     cart.Remove(item);
                     Session["Cart"] = cart;
+
+                    // --- GỌI HÀM LƯU ---
+                    UpdateCartToDatabase();
                 }
             }
             return RedirectToAction("Index");
@@ -142,18 +172,19 @@ namespace Web_Ban_Laptop.Controllers
                 var item = cart.FirstOrDefault(x => x.IDSP == id);
                 if (item != null)
                 {
-                    // Check tồn kho khi update
                     var product = db.tblSanPhams.Find(id);
                     if (product != null && product.SoLuongTonKho < qty)
                     {
-                         // Nếu nhập quá số lượng, tự động set về max tồn kho
-                         item.SoLuong = product.SoLuongTonKho ?? 0;
+                        item.SoLuong = product.SoLuongTonKho ?? 0;
                     }
                     else
                     {
                         item.SoLuong = qty;
                     }
                     Session["Cart"] = cart;
+
+                    // --- GỌI HÀM LƯU ---
+                    UpdateCartToDatabase();
                 }
             }
             return RedirectToAction("Index");
@@ -162,6 +193,10 @@ namespace Web_Ban_Laptop.Controllers
         public ActionResult Clear()
         {
             Session["Cart"] = null;
+
+            // --- GỌI HÀM LƯU (Để xóa trong DB luôn) ---
+            UpdateCartToDatabase();
+
             return RedirectToAction("Index");
         }
 
@@ -172,14 +207,11 @@ namespace Web_Ban_Laptop.Controllers
             var product = db.tblSanPhams.Find(id);
             if (product == null) return Json(new { success = false, msg = "Sản phẩm không tồn tại" });
 
-            // Lấy giỏ hàng
-            var cart = Session["Cart"] as List<CartItem>;
-            if (cart == null) cart = new List<CartItem>();
-
+            var cart = Session["Cart"] as List<CartItem> ?? new List<CartItem>();
             var item = cart.FirstOrDefault(x => x.IDSP == id);
+
             if (item == null)
             {
-                // Logic tính giá
                 decimal giaBan = product.Gia;
                 if (product.GiamGia > 0) giaBan = product.Gia - (product.GiamGia ?? 0);
 
@@ -199,30 +231,15 @@ namespace Web_Ban_Laptop.Controllers
 
             Session["Cart"] = cart;
 
-            // Tính tổng số lượng để cập nhật lên Icon
-            int totalQty = cart.Sum(x => x.SoLuong);
+            // --- GỌI HÀM LƯU ---
+            UpdateCartToDatabase();
 
-            // Trả về JSON để JavaScript xử lý
+            int totalQty = cart.Sum(x => x.SoLuong);
             return Json(new { success = true, count = totalQty });
         }
 
 
-        // Trong GioHangController
-        public void UpdateCartToDatabase()
-        {
-            if (Session["User"] != null)
-            {
-                var userSession = Session["User"] as tblNguoiDung;
-                var cart = Session["Cart"] as List<CartItem>;
 
-                // 1. Chuyển List giỏ hàng thành chuỗi JSON
-                string jsonCart = JsonConvert.SerializeObject(cart);
-
-                // 2. Lưu vào DB
-                var userInDb = db.tblNguoiDungs.Find(userSession.IDND);
-                userInDb.DataGioHang = jsonCart;
-                db.SaveChanges();
-            }
-        }
+        
     }
 }

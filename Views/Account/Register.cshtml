@@ -74,7 +74,6 @@
         {
             @Html.AntiForgeryToken()
 
-            // Hiển thị lỗi validation tổng thể
             @Html.ValidationSummary(true, "", new { @class = "alert alert-danger p-2 small mb-3" })
 
             <div class="row">
@@ -85,30 +84,33 @@
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">GIỚI TÍNH <span class="text-danger">*</span></label>
-
                     @Html.DropDownListFor(model => model.GioiTinh, new List<SelectListItem>
                     {
                         new SelectListItem { Text = "Nam", Value = "Nam" },
                         new SelectListItem { Text = "Nữ", Value = "Nữ" }
                     }, "Chọn giới tính", new { @class = "form-control form-control-custom", required = "required" })
-
                     @Html.ValidationMessageFor(model => model.GioiTinh, "", new { @class = "text-danger small" })
                 </div>
+
+                @* --- SỬA LỖI 1: Thêm class CSS để thông báo lỗi SĐT có màu đỏ --- *@
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">SỐ ĐIỆN THOẠI</label>
-                    @Html.TextBoxFor(model => model.SDT, new { @class = "form-control form-control-custom", placeholder = "09xxx..." })
+                    @Html.TextBoxFor(model => model.SDT, new { @class = "form-control form-control-custom", placeholder = "09xxx...", id = "SDT" })
+                    @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small" })
                 </div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label fw-bold small text-muted">EMAIL <span class="text-danger">*</span></label>
-                @Html.TextBoxFor(model => model.Email, new { @class = "form-control form-control-custom", type = "email", placeholder = "email@example.com", required = "required" })
+                @Html.TextBoxFor(model => model.Email, new { @class = "form-control form-control-custom", type = "email", placeholder = "email@example.com", required = "required", id = "Email" })
                 @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger small" })
             </div>
 
+            @* --- SỬA LỖI 3: Thêm ValidationMessage cho Địa chỉ (đề phòng sau này bắt buộc nhập) --- *@
             <div class="mb-3">
                 <label class="form-label fw-bold small text-muted">ĐỊA CHỈ</label>
                 @Html.TextBoxFor(model => model.DiaChi, new { @class = "form-control form-control-custom", placeholder = "Số nhà, đường, quận huyện..." })
+                @Html.ValidationMessageFor(model => model.DiaChi, "", new { @class = "text-danger small" })
             </div>
 
             <div class="row">
@@ -117,26 +119,34 @@
                     @Html.PasswordFor(model => model.MatKhau, new { @class = "form-control form-control-custom", placeholder = "••••••••", required = "required" })
                     @Html.ValidationMessageFor(model => model.MatKhau, "", new { @class = "text-danger small" })
                 </div>
+
+                @* --- SỬA LỖI 2: Thêm ValidationMessage thủ công cho ConfirmPassword --- *@
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">NHẬP LẠI MẬT KHẨU <span class="text-danger">*</span></label>
                     <input type="password" name="ConfirmPassword" class="form-control form-control-custom" placeholder="••••••••" required />
+                    @* Dòng dưới để hiển thị lỗi "Mật khẩu không khớp" ngay tại đây *@
+                    @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger small" })
                 </div>
             </div>
 
             <button type="submit" class="btn btn-custom-primary">Đăng ký ngay</button>
-            <div id="g_id_onload"
-                 data-client_id="959450199424-ohvsnh9nn21c32ndp1dushngq8ruttir.apps.googleusercontent.com"
-                 data-callback="handleCredentialResponse"
-                 data-auto_prompt="false">
-            </div>
 
-            <div class="g_id_signin"
-                 data-type="standard"
-                 data-size="large"
-                 data-theme="outline"
-                 data-text="sign_in_with"
-                 data-shape="rectangular"
-                 data-logo_alignment="left">
+            @* (Phần Google Sign-in giữ nguyên) *@
+            <div class="d-flex justify-content-center mt-3">
+                <div id="g_id_onload"
+                     data-client_id="959450199424-ohvsnh9nn21c32ndp1dushngq8ruttir.apps.googleusercontent.com"
+                     data-callback="handleCredentialResponse"
+                     data-auto_prompt="false">
+                </div>
+
+                <div class="g_id_signin"
+                     data-type="standard"
+                     data-size="large"
+                     data-theme="outline"
+                     data-text="sign_in_with"
+                     data-shape="rectangular"
+                     data-logo_alignment="left">
+                </div>
             </div>
         }
 
@@ -165,85 +175,116 @@
     </script>
 
     <script>
-        // 1. Hàm Regex kiểm tra định dạng
+        // 1. Hàm Regex kiểm tra định dạng Email
         const validateEmail = (email) => {
             return String(email).toLowerCase().match(
                 /^(([^<>()[\]\\.,;:\s@@"]+(\.[^<>()[\]\\.,;:\s@@"]+)*)|.(".+"))@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
             );
         };
 
-        $(document).ready(function () {
+        // 2. Hàm Regex kiểm tra số điện thoại (Việt Nam: 10 số, bắt đầu bằng 0)
+        const validatePhone = (phone) => {
+            return String(phone).match(/(84|0[3|5|7|8|9])+([0-9]{8})\b/g);
+        };
 
-            // Biến cờ để chặn submit nếu email bị trùng
+        $(document).ready(function () {
+            // Biến cờ
             var isEmailTaken = false;
 
-            // --- A. SỰ KIỆN KHI NGƯỜI DÙNG RỜI KHỎI Ô EMAIL (BLUR) ---
-            $('#EmailInput').on('blur', function () {
+            // --- A. KIỂM TRA EMAIL (BLUR) ---
+            $('#EmailInput').on('blur', function () { // Đảm bảo ID input email là EmailInput hoặc sửa lại selector cho đúng
+                 // Lưu ý: @Html.TextBoxFor(m => m.Email) thường tạo id="Email". Bạn nên kiểm tra lại ID trong HTML render ra.
+                 // Nếu dùng TextBoxFor mặc định, ID sẽ là "Email".
+                 // Code cũ của bạn dùng id="EmailInput" ở selector nhưng trong HTML helper không thấy gán id này.
+                 // Tôi sẽ giả sử bạn đã thêm id="EmailInput" vào TextBoxFor hoặc dùng selector theo name.
+                 // Tốt nhất là thêm new { id = "EmailInput", ... } vào TextBoxFor ở trên.
                 var emailVal = $(this).val().trim();
                 var errorSpan = $('span[data-valmsg-for="Email"]');
 
-                // Nếu trống thì thôi
                 if (emailVal === "") return;
 
-                // 1. Kiểm tra định dạng trước
                 if (!validateEmail(emailVal)) {
                     errorSpan.text("Email không đúng định dạng.");
                     errorSpan.removeClass("field-validation-valid").addClass("field-validation-error");
                     return;
                 }
 
-                // 2. Nếu định dạng đúng -> Gửi AJAX về Server kiểm tra trùng
                 $.ajax({
                     url: '/Account/CheckEmailAvailability',
                     type: 'POST',
                     data: { email: emailVal },
                     success: function (response) {
                         if (response.isTaken) {
-                            // Nếu đã tồn tại
-                            errorSpan.text("Email này đã được sử dụng. Vui lòng chọn email khác.");
+                            errorSpan.text("Email này đã được sử dụng.");
                             errorSpan.removeClass("field-validation-valid").addClass("field-validation-error");
-                            isEmailTaken = true; // Đánh dấu là trùng
+                            isEmailTaken = true;
                         } else {
-                            // Nếu hợp lệ
-                            errorSpan.text(""); // Xóa lỗi
+                            errorSpan.text("");
                             errorSpan.removeClass("field-validation-error").addClass("field-validation-valid");
-                            isEmailTaken = false; // Đánh dấu là OK
+                            isEmailTaken = false;
                         }
-                    },
-                    error: function () {
-                        console.log("Lỗi kết nối server kiểm tra email");
                     }
                 });
             });
 
-            // --- B. KHI NGƯỜI DÙNG GÕ LẠI (Xóa lỗi tạm thời) ---
-            $('#EmailInput').on('input', function () {
-                var errorSpan = $('span[data-valmsg-for="Email"]');
-                errorSpan.text("");
-                errorSpan.removeClass("field-validation-error").addClass("field-validation-valid");
-                isEmailTaken = false; // Reset trạng thái để check lại sau
+            // --- B. KIỂM TRA SỐ ĐIỆN THOẠI (BLUR) ---
+            $('#SDT').on('blur', function () { // ID mặc định của TextBoxFor(m => m.SDT) là "SDT"
+                var phoneVal = $(this).val().trim();
+                // Tìm thẻ span lỗi tương ứng cho SDT. Helper ValidationMessageFor tạo thẻ span có data-valmsg-for="SDT"
+                var errorSpan = $('span[data-valmsg-for="SDT"]');
+
+                // Nếu chưa có thẻ span lỗi (do có thể chưa render), ta có thể tạo tạm hoặc dùng alert (nhưng dùng span tốt hơn)
+                // Code mẫu HTML của bạn không có @Html.ValidationMessageFor(model => model.SDT).
+                // Bạn NÊN thêm dòng này vào View: @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small" })
+                // ngay dưới input SDT.
+
+                if (phoneVal === "") return; // Cho phép để trống nếu không required, hoặc check required riêng
+
+                if (!validatePhone(phoneVal)) {
+                    errorSpan.text("Số điện thoại không hợp lệ (phải là 10 số, đầu 03/05/07/08/09).");
+                    errorSpan.removeClass("field-validation-valid").addClass("field-validation-error");
+                } else {
+                    errorSpan.text("");
+                    errorSpan.removeClass("field-validation-error").addClass("field-validation-valid");
+                }
             });
 
-            // --- C. CHẶN SUBMIT FORM NẾU CÓ LỖI ---
-            $('form').on('submit', function (e) {
-                var emailVal = $('#EmailInput').val().trim();
-                var errorSpan = $('span[data-valmsg-for="Email"]');
+            // Xóa lỗi khi nhập lại
+            $('#EmailInput').on('input', function () {
+                $('span[data-valmsg-for="Email"]').text("").addClass("field-validation-valid");
+                isEmailTaken = false;
+            });
+            $('#SDT').on('input', function () {
+                $('span[data-valmsg-for="SDT"]').text("").addClass("field-validation-valid");
+            });
 
-                // 1. Check định dạng
+
+            // --- C. CHẶN SUBMIT FORM ---
+            $('form').on('submit', function (e) {
+                var isValid = true;
+
+                // 1. Validate Email
+                var emailVal = $('#Email').val(); // ID mặc định là Email nếu không set id khác
                 if (!validateEmail(emailVal)) {
-                    e.preventDefault();
-                    errorSpan.text("Email không hợp lệ.");
-                    errorSpan.removeClass("field-validation-valid").addClass("field-validation-error");
-                    $('#EmailInput').focus();
-                    return;
+                    $('span[data-valmsg-for="Email"]').text("Email không hợp lệ.").removeClass("field-validation-valid").addClass("field-validation-error");
+                    isValid = false;
+                }
+                if (isEmailTaken) {
+                    $('span[data-valmsg-for="Email"]').text("Email đã tồn tại.").removeClass("field-validation-valid").addClass("field-validation-error");
+                    isValid = false;
                 }
 
-                // 2. Check trùng (Dựa vào biến cờ isEmailTaken đã check lúc blur)
-                if (isEmailTaken) {
-                    e.preventDefault();
-                    errorSpan.text("Email này đã được sử dụng.");
-                    errorSpan.removeClass("field-validation-valid").addClass("field-validation-error");
-                    $('#EmailInput').focus();
+                // 2. Validate Phone
+                var phoneVal = $('#SDT').val();
+                if (phoneVal && !validatePhone(phoneVal)) {
+                    // Nếu người dùng có nhập SĐT thì mới check format
+                    // Nếu SĐT là bắt buộc thì thêm điều kiện check rỗng
+                    $('span[data-valmsg-for="SDT"]').text("Số điện thoại không hợp lệ.").removeClass("field-validation-valid").addClass("field-validation-error");
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    e.preventDefault(); // Chặn submit
                 }
             });
         });

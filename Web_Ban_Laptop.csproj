@@ -161,57 +161,58 @@
     <Compile Include="Models\AdvancedSearchViewModel.cs" />
     <Compile Include="Models\CartItem.cs" />
     <Compile Include="Models\NguoiDung.cs" />
+    <Compile Include="Models\ThongKeDanhMucChiTietModel.cs" />
+    <Compile Include="Models\ThongKeDanhMucModel.cs" />
+    <Compile Include="Models\ThongKeSanPhamChiTietModel.cs" />
+    <Compile Include="Models\ThongKeSanPhamModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="SQL_LAPTOP.Context.cs">
+    <Compile Include="SQL_Web_Laptop.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>SQL_LAPTOP.Context.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.Context.tt</DependentUpon>
     </Compile>
-    <Compile Include="SQL_LAPTOP.cs">
+    <Compile Include="SQL_Web_Laptop.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
-    <Compile Include="SQL_LAPTOP.Designer.cs">
+    <Compile Include="SQL_Web_Laptop.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>SQL_LAPTOP.edmx</DependentUpon>
-    </Compile>
-    <Compile Include="sysdiagram.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.edmx</DependentUpon>
     </Compile>
     <Compile Include="tblChiTietDH.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhGia.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDanhMuc.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblDonHang.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblHinAnh.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblLienHe.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblNguoiDung.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblSanPham.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblSanPham_DanhMuc.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThanhToan.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
     <Compile Include="tblThuongHieu.cs">
-      <DependentUpon>SQL_LAPTOP.tt</DependentUpon>
+      <DependentUpon>SQL_Web_Laptop.tt</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
@@ -355,6 +356,8 @@
     <Content Include="Content\Icons\ICON_vip.png" />
     <Content Include="Content\Icons\ICON_visible.png" />
     <Content Include="Content\layoutofTrangChu.css" />
+    <Content Include="Content\StudentCards\1_Back_eaecf.png" />
+    <Content Include="Content\StudentCards\1_Front_90343.png" />
     <Content Include="Content\TaiKhoanNganHang\QR_ThanhToan.png" />
     <Content Include="Content\TrangChu.css" />
     <Content Include="Content\TrangChu.js" />
@@ -380,15 +383,15 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
-    <Content Include="SQL_LAPTOP.Context.tt">
+    <Content Include="SQL_Web_Laptop.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>SQL_LAPTOP.edmx</DependentUpon>
-      <LastGenOutput>SQL_LAPTOP.Context.cs</LastGenOutput>
+      <DependentUpon>SQL_Web_Laptop.edmx</DependentUpon>
+      <LastGenOutput>SQL_Web_Laptop.Context.cs</LastGenOutput>
     </Content>
-    <Content Include="SQL_LAPTOP.tt">
+    <Content Include="SQL_Web_Laptop.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>SQL_LAPTOP.edmx</DependentUpon>
-      <LastGenOutput>SQL_LAPTOP.cs</LastGenOutput>
+      <DependentUpon>SQL_Web_Laptop.edmx</DependentUpon>
+      <LastGenOutput>SQL_Web_Laptop.cs</LastGenOutput>
     </Content>
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
@@ -421,13 +424,6 @@
     <Content Include="Views\Home\TrangDonHang.cshtml" />
     <Content Include="Views\Admin\TrangThuongHieu.cshtml" />
     <Content Include="Views\Account\Profiles.cshtml" />
-    <EntityDeploy Include="SQL_LAPTOP.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>SQL_LAPTOP.Designer.cs</LastGenOutput>
-    </EntityDeploy>
-    <Content Include="SQL_LAPTOP.edmx.diagram">
-      <DependentUpon>SQL_LAPTOP.edmx</DependentUpon>
-    </Content>
     <Content Include="Views\Home\LienHe.cshtml" />
     <Content Include="Views\Admin\TrangSanPham.cshtml" />
     <Content Include="Views\Shared\_CreateUserModal.cshtml" />
@@ -438,6 +434,20 @@
     <Content Include="Views\Shared\_ProductDetailsModal.cshtml" />
     <Content Include="Views\Shared\_UserDetailsModal.cshtml" />
     <Content Include="Views\Shared\_CreateProductModal.cshtml" />
+    <Content Include="Views\Admin\Dashboard.cshtml" />
+    <Content Include="Views\Admin\TrangDonHang.cshtml" />
+    <Content Include="Views\Admin\TrangLienHe.cshtml" />
+    <Content Include="Views\Admin\ThongKeDonHang.cshtml" />
+    <Content Include="Views\Admin\ChiTietDonHang.cshtml" />
+    <Content Include="Views\Admin\ChiTietLienHe.cshtml" />
+    <Content Include="Views\Shared\_VerifyStudentModal.cshtml" />
+    <EntityDeploy Include="SQL_Web_Laptop.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>SQL_Web_Laptop.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="SQL_Web_Laptop.edmx.diagram">
+      <DependentUpon>SQL_Web_Laptop.edmx</DependentUpon>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -1,0 +1,131 @@
+﻿@model Web_Ban_Laptop.tblDonHang
+@{
+    ViewBag.Title = "ChiTietDonHang";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    var chiTiet = ViewBag.ChiTiet as List<Web_Ban_Laptop.tblChiTietDH>;
+}
+
+<style>
+    .order-detail-card {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .customer-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .product-img-small {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Chi tiết đơn hàng #@Model.MaDH</h1>
+        <p>Thông tin chi tiết đơn hàng và sản phẩm</p>
+    </div>
+    <a href="@Url.Action("TrangDonHang", "Admin")" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="order-detail-card">
+            <h5 class="mb-3">Sản phẩm đã đặt</h5>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in chiTiet)
+                    {
+                        var product = item.tblSanPham;
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="@Url.Content("~/Content/AnhDaiDien/" + product.AnhDaiDienSP)"
+                                         class="product-img-small me-3" alt="@product.TenSP">
+                                    <div>
+                                        <div class="fw-bold">@product.TenSP</div>
+                                        <small class="text-muted">SKU: @product.IDSP</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.GiaBan.ToString("N0") ₫</td>
+                            <td>@item.SoLuong</td>
+                            <td class="fw-bold">@((item.GiaBan * item.SoLuong).ToString("N0")) ₫</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Tổng cộng:</td>
+                        <td class="fw-bold fs-5 text-danger">@(Model.TongTien?.ToString("N0") ?? "0") </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="order-detail-card">
+            <h5 class="mb-3">Thông tin khách hàng</h5>
+            <div class="customer-info mb-3">
+                <div class="mb-2">
+                    <strong>Người nhận:</strong> @Model.TenNguoiNhan
+                </div>
+                <div class="mb-2">
+                    <strong>Điện thoại:</strong> @Model.SDTNguoiNhan
+                </div>
+                <div class="mb-2">
+                    <strong>Email:</strong> @Model.EmailNguoiNhan
+                </div>
+                <div>
+                    <strong>Địa chỉ giao hàng:</strong>
+                    <p class="mb-0 mt-1">@Model.DiaChiGiaoHang</p>
+                </div>
+            </div>
+
+            <h5 class="mb-3">Thông tin đơn hàng</h5>
+            <div class="customer-info">
+                <div class="mb-2">
+                    <strong>Mã đơn hàng:</strong> #@Model.MaDH
+                </div>
+                <div class="mb-2">
+                    <strong>Ngày đặt:</strong> @Model.NgayDH.ToString("dd/MM/yyyy HH:mm")
+                </div>
+                <div class="mb-2">
+                    <strong>Trạng thái:</strong>
+                    <span class="badge bg-primary">@Model.TrangThaiDH</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Phí vận chuyển:</strong> @(Model.PhiVanChuyen?.ToString("N0") ?? "0") ₫
+                </div>
+                @if (!string.IsNullOrEmpty(Model.GhiChu))
+                {
+                    <div>
+                        <strong>Ghi chú:</strong>
+                        <p class="mb-0 mt-1">@Model.GhiChu</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+

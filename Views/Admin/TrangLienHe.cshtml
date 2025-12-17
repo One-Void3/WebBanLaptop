@@ -1,0 +1,85 @@
+﻿@model IEnumerable<Web_Ban_Laptop.tblLienHe>
+@{
+    ViewBag.Title = "Quản lý liên Hệ";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .table-wrapper {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .contact-date {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+    .contact-message-short {
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .badge-new {
+        background-color: #ef4444;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+    }
+</style>
+
+<div class="content-header">
+    <div class="page-info">
+        <h1>Quản lý liên hệ</h1>
+        <p>Xem và quản lý tin nhắn liên hệ từ khách hàng</p>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Mã liên hệ</th>
+                <th>Ngày gửi</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Nội dung</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">Chưa có liên hệ nào từ khách hàng.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var lienHe in Model)
+                {
+                    <tr>
+                        <td>#@lienHe.MaLH</td>
+                        <td class="contact-date">@(lienHe.NgayLH?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                        <td>@lienHe.EmailNgLH</td>
+                        <td>@lienHe.SDTNgLH</td>
+                        <td class="contact-message-short" title="@lienHe.VanBanLH">@lienHe.VanBanLH</td>
+                        <td>
+                            <div class="actions">
+                                <a href="@Url.Action("ChiTietLienHe", "Admin", new { id = lienHe.MaLH })"
+                                   class="action-btn" title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

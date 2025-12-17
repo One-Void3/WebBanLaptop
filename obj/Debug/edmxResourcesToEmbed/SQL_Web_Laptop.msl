@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="QL_LapTopModelStoreContainer" CdmEntityContainer="QL_LapTopEntities1">
+    <EntitySetMapping Name="tblChiTietDHs">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblChiTietDH">
+        <MappingFragment StoreEntitySet="tblChiTietDH">
+          <ScalarProperty Name="MaCTDH" ColumnName="MaCTDH" />
+          <ScalarProperty Name="MaDH" ColumnName="MaDH" />
+          <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+          <ScalarProperty Name="GiaBan" ColumnName="GiaBan" />
+          <ScalarProperty Name="SoLuong" ColumnName="SoLuong" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblDanhGias">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblDanhGia">
+        <MappingFragment StoreEntitySet="tblDanhGia">
+          <ScalarProperty Name="MaDG" ColumnName="MaDG" />
+          <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+          <ScalarProperty Name="IDND" ColumnName="IDND" />
+          <ScalarProperty Name="TenNguoiDG" ColumnName="TenNguoiDG" />
+          <ScalarProperty Name="SoSao" ColumnName="SoSao" />
+          <ScalarProperty Name="BinhLuan" ColumnName="BinhLuan" />
+          <ScalarProperty Name="NgayDanhGia" ColumnName="NgayDanhGia" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblDanhMucs">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblDanhMuc">
+        <MappingFragment StoreEntitySet="tblDanhMuc">
+          <ScalarProperty Name="MaDM" ColumnName="MaDM" />
+          <ScalarProperty Name="TenDM" ColumnName="TenDM" />
+          <ScalarProperty Name="MoTa" ColumnName="MoTa" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblDonHangs">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblDonHang">
+        <MappingFragment StoreEntitySet="tblDonHang">
+          <ScalarProperty Name="MaDH" ColumnName="MaDH" />
+          <ScalarProperty Name="IDND" ColumnName="IDND" />
+          <ScalarProperty Name="TenNguoiNhan" ColumnName="TenNguoiNhan" />
+          <ScalarProperty Name="SDTNguoiNhan" ColumnName="SDTNguoiNhan" />
+          <ScalarProperty Name="EmailNguoiNhan" ColumnName="EmailNguoiNhan" />
+          <ScalarProperty Name="NgayDH" ColumnName="NgayDH" />
+          <ScalarProperty Name="DiaChiGiaoHang" ColumnName="DiaChiGiaoHang" />
+          <ScalarProperty Name="TongTien" ColumnName="TongTien" />
+          <ScalarProperty Name="GhiChu" ColumnName="GhiChu" />
+          <ScalarProperty Name="TrangThaiDH" ColumnName="TrangThaiDH" />
+          <ScalarProperty Name="PhiVanChuyen" ColumnName="PhiVanChuyen" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblHinAnhs">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblHinAnh">
+        <MappingFragment StoreEntitySet="tblHinAnh">
+          <ScalarProperty Name="MaHA" ColumnName="MaHA" />
+          <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+          <ScalarProperty Name="HinhAnh" ColumnName="HinhAnh" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblLienHes">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblLienHe">
+        <MappingFragment StoreEntitySet="tblLienHe">
+          <ScalarProperty Name="MaLH" ColumnName="MaLH" />
+          <ScalarProperty Name="IDND" ColumnName="IDND" />
+          <ScalarProperty Name="NgayLH" ColumnName="NgayLH" />
+          <ScalarProperty Name="GioTinhNgLH" ColumnName="GioTinhNgLH" />
+          <ScalarProperty Name="EmailNgLH" ColumnName="EmailNgLH" />
+          <ScalarProperty Name="SDTNgLH" ColumnName="SDTNgLH" />
+          <ScalarProperty Name="VanBanLH" ColumnName="VanBanLH" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblNguoiDungs">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblNguoiDung">
+        <MappingFragment StoreEntitySet="tblNguoiDung">
+          <ScalarProperty Name="IDND" ColumnName="IDND" />
+          <ScalarProperty Name="HoTen" ColumnName="HoTen" />
+          <ScalarProperty Name="GioiTinh" ColumnName="GioiTinh" />
+          <ScalarProperty Name="SDT" ColumnName="SDT" />
+          <ScalarProperty Name="MaSinhVien" ColumnName="MaSinhVien" />
+          <ScalarProperty Name="Email" ColumnName="Email" />
+          <ScalarProperty Name="EmailSinhVien" ColumnName="EmailSinhVien" />
+          <ScalarProperty Name="AnhTheSinhVien" ColumnName="AnhTheSinhVien" />
+          <ScalarProperty Name="TrangThaiSV" ColumnName="TrangThaiSV" />
+          <ScalarProperty Name="MatKhau" ColumnName="MatKhau" />
+          <ScalarProperty Name="NgaySinh" ColumnName="NgaySinh" />
+          <ScalarProperty Name="DiaChi" ColumnName="DiaChi" />
+          <ScalarProperty Name="VaiTro" ColumnName="VaiTro" />
+          <ScalarProperty Name="ResetPasswordToken" ColumnName="ResetPasswordToken" />
+          <ScalarProperty Name="ResetPasswordExpiry" ColumnName="ResetPasswordExpiry" />
+          <ScalarProperty Name="DataGioHang" ColumnName="DataGioHang" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblSanPhams">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblSanPham">
+        <MappingFragment StoreEntitySet="tblSanPham">
+          <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+          <ScalarProperty Name="MaTH" ColumnName="MaTH" />
+          <ScalarProperty Name="TenSP" ColumnName="TenSP" />
+          <ScalarProperty Name="AnhDaiDienSP" ColumnName="AnhDaiDienSP" />
+          <ScalarProperty Name="Gia" ColumnName="Gia" />
+          <ScalarProperty Name="GiamGia" ColumnName="GiamGia" />
+          <ScalarProperty Name="DacDiemNoiBat" ColumnName="DacDiemNoiBat" />
+          <ScalarProperty Name="CardDoHoa" ColumnName="CardDoHoa" />
+          <ScalarProperty Name="LoaiRAM" ColumnName="LoaiRAM" />
+          <ScalarProperty Name="DungLuongRAM" ColumnName="DungLuongRAM" />
+          <ScalarProperty Name="SoKheRAM" ColumnName="SoKheRAM" />
+          <ScalarProperty Name="OCung" ColumnName="OCung" />
+          <ScalarProperty Name="CongNgheManHinh" ColumnName="CongNgheManHinh" />
+          <ScalarProperty Name="KichThuocManHinh" ColumnName="KichThuocManHinh" />
+          <ScalarProperty Name="DoPhanGiaiManHinh" ColumnName="DoPhanGiaiManHinh" />
+          <ScalarProperty Name="Pin" ColumnName="Pin" />
+          <ScalarProperty Name="HeDieuHanh" ColumnName="HeDieuHanh" />
+          <ScalarProperty Name="LoaiCPU" ColumnName="LoaiCPU" />
+          <ScalarProperty Name="CongGiaoTiep" ColumnName="CongGiaoTiep" />
+          <ScalarProperty Name="SoLuongTonKho" ColumnName="SoLuongTonKho" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblSanPham_DanhMuc">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblSanPham_DanhMuc">
+        <MappingFragment StoreEntitySet="tblSanPham_DanhMuc">
+          <ScalarProperty Name="IDSPDM" ColumnName="IDSPDM" />
+          <ScalarProperty Name="IDSP" ColumnName="IDSP" />
+          <ScalarProperty Name="MaDM" ColumnName="MaDM" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblThanhToans">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblThanhToan">
+        <MappingFragment StoreEntitySet="tblThanhToan">
+          <ScalarProperty Name="MaTT" ColumnName="MaTT" />
+          <ScalarProperty Name="MaDH" ColumnName="MaDH" />
+          <ScalarProperty Name="PhuongThucTT" ColumnName="PhuongThucTT" />
+          <ScalarProperty Name="NgayTT" ColumnName="NgayTT" />
+          <ScalarProperty Name="ThanhTien" ColumnName="ThanhTien" />
+          <ScalarProperty Name="TrangThaiTT" ColumnName="TrangThaiTT" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tblThuongHieux">
+      <EntityTypeMapping TypeName="QL_LapTopModel.tblThuongHieu">
+        <MappingFragment StoreEntitySet="tblThuongHieu">
+          <ScalarProperty Name="MaTH" ColumnName="MaTH" />
+          <ScalarProperty Name="TenTH" ColumnName="TenTH" />
+          <ScalarProperty Name="QuocGia" ColumnName="QuocGia" />
+          <ScalarProperty Name="MoTa" ColumnName="MoTa" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+  </EntityContainerMapping>
+</Mapping>
