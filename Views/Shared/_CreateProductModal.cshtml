@@ -1,8 +1,6 @@
-<<<<<<< HEAD
-﻿﻿@model Web_Ban_Laptop.tblSanPham
-=======
+
 ﻿@model Web_Ban_Laptop.tblSanPham
->>>>>>> origin/HuynhNgocKhoi
+
 
 <style>
     .modal-dialog {
@@ -127,7 +125,7 @@
     <h5 class="modal-title">
         <i class="fas fa-laptop"></i> Tạo sản phẩm mới
     </h5>
-    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+    <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
         <span aria-hidden="true">&times;</span>
     </button>
 </div>
@@ -307,7 +305,7 @@
     </div>
 
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
             <i class="fas fa-times"></i> Hủy
         </button>
         <button type="submit" class="btn btn-primary">
@@ -428,24 +426,36 @@
     }
 
     // ============== SUBMIT FORM (Giữ nguyên) ==============
+    // ============== SUBMIT FORM (Code MỚI dùng FormData - Fix lỗi Font & Ảnh) ==============
     $('#formCreateProduct').on('submit', function (e) {
         e.preventDefault();
 
-        // Thêm các tên file ảnh vào form
-        uploadedImages.forEach(function (fileName) {
-            $(this).append('<input type="hidden" name="HinhAnhUrls" value="' + fileName + '" />');
-        }.bind(this));
+        // 1. Dùng FormData: Tự động lấy toàn bộ input trong form (Gồm cả Tiếng Việt chuẩn)
+        var formData = new FormData(this);
 
-        var formData = $(this).serialize();
+        // 2. Thêm danh sách tên ảnh đã upload vào FormData
+        // (Controller sẽ nhận được biến List<string> HinhAnhUrls)
+        uploadedImages.forEach(function (fileName) {
+            formData.append("HinhAnhUrls", fileName);
+        });
 
         $.ajax({
             url: '/Admin/CreateProduct',
             type: 'POST',
             data: formData,
+            
+            // 3. HAI DÒNG NÀY BẮT BUỘC ĐỂ KHÔNG BỊ LỖI
+            processData: false, 
+            contentType: false, 
+
             success: function (response) {
                 if (response.success) {
-                    alert('Tạo sản phẩm thành công!');
-                    location.reload();
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Thành công', 'Tạo sản phẩm thành công!', 'success').then(() => location.reload());
+                    } else {
+                        alert('Tạo sản phẩm thành công!');
+                        location.reload();
+                    }
                 } else {
                     alert('Lỗi: ' + response.message);
                 }
@@ -460,8 +470,6 @@
     $(document).ready(function () {
         updateImageCount();
     });
-<<<<<<< HEAD
+
 </script>
-=======
-</script>
->>>>>>> origin/HuynhNgocKhoi
+

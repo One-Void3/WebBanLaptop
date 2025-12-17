@@ -258,7 +258,6 @@
     <Content Include="Content\AnhLienQuan\ASUS_03_01.png" />
     <Content Include="Content\AnhLienQuan\ASUS_03_02.png" />
     <Content Include="Content\AnhLienQuan\ASUS_03_03.png" />
-    <Content Include="Content\AnhLienQuan\Dell_01_01.png" />
     <Content Include="Content\AnhLienQuan\Dell_01_02.png" />
     <Content Include="Content\AnhLienQuan\Dell_01_03.png" />
     <Content Include="Content\AnhLienQuan\Dell_02_01.png" />
@@ -431,7 +430,6 @@
     </Content>
     <Content Include="Views\Home\LienHe.cshtml" />
     <Content Include="Views\Admin\TrangSanPham.cshtml" />
-    <Content Include="Views\Admin\_CreateProductModal.cshtml" />
     <Content Include="Views\Shared\_CreateUserModal.cshtml" />
     <Content Include="Views\Shared\_DeleteProductModal.cshtml" />
     <Content Include="Views\Shared\_DeleteUserModal.cshtml" />
@@ -439,6 +437,7 @@
     <Content Include="Views\Shared\_EditUserModal.cshtml" />
     <Content Include="Views\Shared\_ProductDetailsModal.cshtml" />
     <Content Include="Views\Shared\_UserDetailsModal.cshtml" />
+    <Content Include="Views\Shared\_CreateProductModal.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
