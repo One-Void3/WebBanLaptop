@@ -390,16 +390,16 @@ namespace Web_Ban_Laptop.Controllers
 
             // --- TÍNH TOÁN THỐNG KÊ (Cho phần 3 ô màu) ---
             // 1. Tổng đơn hàng
-            int totalOrders = db.tblDonHangs.Count(d => d.IDND == user.IDND);
+            int totalOrders = db.tblDonHangs.Count(d => d.IDND == user.IDND && d.TrangThaiDH == "Hoàn thành");
 
             // 2. Tổng chi tiêu (Chỉ tính đơn đã thanh toán hoặc đã xử lý tùy logic của bạn)
             decimal totalSpent = db.tblDonHangs
-                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Đã xử lý") // Ví dụ logic
+                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Hoàn thành") // Ví dụ logic
                 .Sum(d => d.TongTien) ?? 0;
 
             // 3. Chi tiêu năm nay
             decimal yearSpent = db.tblDonHangs
-                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Đã xử lý" && d.NgayDH.Year == System.DateTime.Now.Year)
+                .Where(d => d.IDND == user.IDND && d.TrangThaiDH == "Hoàn thành" && d.NgayDH.Year == System.DateTime.Now.Year)
                 .Sum(d => d.TongTien) ?? 0;
 
             ViewBag.TotalOrders = totalOrders;

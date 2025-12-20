@@ -186,28 +186,21 @@ namespace Web_Ban_Laptop.Controllers
         }
 
         // Show success page with rating form for order's products
+        // GET: ThanhToan/Success/5
         public ActionResult Success(int id)
         {
-            // Load order and its products
+            // Kiểm tra xem đơn hàng có tồn tại không
             var donHang = db.tblDonHangs.Find(id);
             if (donHang == null)
-                return HttpNotFound();
+            {
+                return RedirectToAction("Index", "Home");
+            }
 
-            var chiTiets = db.tblChiTietDHs.Where(x => x.MaDH == id).ToList();
-            var products = chiTiets.Select(x => x.tblSanPham).ToList();
-
+            // Chỉ cần truyền Mã đơn hàng và Tên người nhận để hiển thị lời cảm ơn
             ViewBag.OrderId = id;
-            ViewBag.Products = products;
+            ViewBag.TenNguoiNhan = donHang.TenNguoiNhan;
 
-            // Also load existing reviews for these products (sorted by star desc then date desc)
-            var productIds = products.Select(p => p.IDSP).ToList();
-            var reviews = db.tblDanhGias
-                            .Where(dg => productIds.Contains(dg.IDSP ?? 0))
-                            .OrderByDescending(dg => dg.SoSao)
-                            .ThenByDescending(dg => dg.NgayDanhGia)
-                            .ToList();
-            ViewBag.Reviews = reviews;
-
+            // Bạn có thể xóa hoặc comment lại action 'SubmitRatings' vì không dùng ở trang này nữa
             return View();
         }
 
