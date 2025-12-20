@@ -111,6 +111,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult CreateUser(tblNguoiDung model)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             if (ModelState.IsValid)
             {
                 // 1. Check trùng Email
@@ -140,6 +141,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpGet]
         public ActionResult Details(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             // Tìm người dùng theo ID
             var user = db.tblNguoiDungs.Find(id);
 
@@ -156,6 +158,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpGet]
         public ActionResult EditUser(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             var user = db.tblNguoiDungs.Find(id);
             if (user == null) return HttpNotFound();
             return PartialView("_EditUserModal", user);
@@ -165,6 +168,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult EditUser(tblNguoiDung model)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             // Bỏ qua validate mật khẩu vì khi sửa có thể không cần nhập lại pass
             if (ModelState.IsValid || (string.IsNullOrEmpty(model.MatKhau) && ModelState.IsValidField("Email")))
             {
@@ -198,6 +202,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpGet]
         public ActionResult DeleteUser(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             var user = db.tblNguoiDungs.Find(id);
             if (user == null) return HttpNotFound();
             return PartialView("_DeleteUserModal", user);
@@ -207,6 +212,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult DeleteUserConfirm(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var user = db.tblNguoiDungs.Find(id);
@@ -253,6 +259,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult CreateCategory(string TenDM, string MoTa)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var newDM = new tblDanhMuc();
@@ -274,6 +281,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult EditCategory(tblDanhMuc dm)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var item = db.tblDanhMucs.Find(dm.MaDM);
@@ -292,6 +300,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult DeleteCategory(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var item = db.tblDanhMucs.Find(id);
@@ -366,6 +375,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult CreateThuongHieu(string TenTH, string MoTa, string QuocGia)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var newTH = new tblThuongHieu();
@@ -387,6 +397,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult EditThuongHieu(tblThuongHieu th)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var item = db.tblThuongHieux.Find(th.MaTH);
@@ -405,6 +416,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult DeleteThuongHieu(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var item = db.tblThuongHieux.Find(id);
@@ -440,6 +452,7 @@ namespace Web_Ban_Laptop.Controllers
         // 1. Xem danh sách chờ duyệt
         public ActionResult DuyetSinhVien()
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             var listChoDuyet = db.tblNguoiDungs.Where(u => u.TrangThaiSV == 1).ToList();
             return View(listChoDuyet);
         }
@@ -476,6 +489,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult XuLyDuyet(int id, int status, string mssv = "")
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var user = db.tblNguoiDungs.Find(id);
@@ -526,7 +540,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpGet]
         public ActionResult GetVerifyStudentModal(int id)
         {
-            if (Session["AdminUser"] == null) return RedirectToAction("Login");
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
 
             var user = db.tblNguoiDungs.Find(id);
             if (user == null) return HttpNotFound();
@@ -581,6 +595,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult UploadImage(HttpPostedFileBase file, string type) // <-- Thêm tham số 'type'
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 if (file != null && file.ContentLength > 0)
@@ -652,6 +667,7 @@ namespace Web_Ban_Laptop.Controllers
         [ValidateInput(false)]
         public ActionResult CreateProduct(tblSanPham model, int[] DanhMucIds, string[] HinhAnhUrls)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 // 1. Kiểm tra và gán ảnh đại diện
@@ -820,6 +836,7 @@ namespace Web_Ban_Laptop.Controllers
         [ValidateInput(false)]
         public ActionResult EditProduct(tblSanPham model, int[] DanhMucIds, string[] HinhAnhUrls, string[] ExistingImages)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var product = db.tblSanPhams.Find(model.IDSP);
@@ -955,6 +972,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult DeleteProduct(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var product = db.tblSanPhams.Find(id);
@@ -1076,6 +1094,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult CapNhatTrangThaiDH(int maDH, string trangThaiMoi)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var donHang = db.tblDonHangs.Find(maDH);
@@ -1268,6 +1287,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult DanhDauDaDoc(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var lienHe = db.tblLienHes.Find(id);
@@ -1290,6 +1310,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult XoaLienHe(int id)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var lienHe = db.tblLienHes.Find(id);
@@ -1311,6 +1332,7 @@ namespace Web_Ban_Laptop.Controllers
         [HttpPost]
         public ActionResult GuiPhanHoi(int id, string noiDungPhanHoi)
         {
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
             try
             {
                 var lienHe = db.tblLienHes.Find(id);
@@ -1346,6 +1368,7 @@ namespace Web_Ban_Laptop.Controllers
         // Hàm gửi email (sử dụng lại từ AccountController)
         private bool SendEmail(string toEmail, string subject, string body)
         {
+            
             try
             {
                 var senderEmail = "laptopstore037@gmail.com";

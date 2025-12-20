@@ -116,14 +116,14 @@
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">MẬT KHẨU <span class="text-danger">*</span></label>
-                    @Html.PasswordFor(model => model.MatKhau, new { @class = "form-control form-control-custom", placeholder = "••••••••", required = "required" })
+                    @Html.PasswordFor(model => model.MatKhau, new { @class = "form-control form-control-custom", placeholder = "Nhập mật khẩu của bạn", required = "required" })
                     @Html.ValidationMessageFor(model => model.MatKhau, "", new { @class = "text-danger small" })
                 </div>
 
                 @* --- SỬA LỖI 2: Thêm ValidationMessage thủ công cho ConfirmPassword --- *@
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold small text-muted">NHẬP LẠI MẬT KHẨU <span class="text-danger">*</span></label>
-                    <input type="password" name="ConfirmPassword" class="form-control form-control-custom" placeholder="••••••••" required />
+                    <input type="password" name="ConfirmPassword" class="form-control form-control-custom" placeholder="Nhập lại mật khẩu" required />
                     @* Dòng dưới để hiển thị lỗi "Mật khẩu không khớp" ngay tại đây *@
                     @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger small" })
                 </div>
