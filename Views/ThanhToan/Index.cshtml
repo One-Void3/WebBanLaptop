@@ -8,7 +8,7 @@
 
 <style>
     /* ... Giữ nguyên phần CSS của bạn ... */
-  
+
     .form-label {
         font-weight: 500;
         font-size: 0.9rem;
@@ -94,11 +94,14 @@
                         <div class="row mb-3">
                             <div class="col-md-7">
                                 <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
-                                <input type="text" name="SDT" class="form-control" placeholder="Nhập số điện thoại" required />
+                                <input type="text" name="SDT" id="SDT" class="form-control" placeholder="Nhập số điện thoại" required />
+                                <span id="error-sdt" class="text-danger small" style="display:none;"></span>
                             </div>
                             <div class="col-md-5">
                                 <label class="form-label">Email</label>
-                                <input type="email" name="Email" class="form-control" placeholder="Nhập email" />
+                                <input type="email" name="Email" id="EmailInput" class="form-control" placeholder="Nhập email" />
+
+                                <span id="error-email" class="text-danger small" style="display:none;"></span>
                             </div>
                         </div>
                         @* Phần drop down địa chỉ [Chí Tâm] *@
@@ -184,12 +187,34 @@
             </div>
 
             <div class="col-md-4">
-                
+
                 <div class="order-summary-card shadow-sm">
                     <h5 class="mb-4">Đơn hàng của bạn</h5>
 
                     <div class="product-list mb-3 pe-2" style="max-height: 300px; overflow-y: auto;">
-                        @foreach (var item in cart) { /* ... Code vòng lặp giữ nguyên ... */ }
+                        @foreach (var item in cart)
+                        {
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    <img src="@Url.Content("~/Content/AnhDaiDien/" + (item.AnhDaiDienSP ?? "no-image.jpg"))"
+                                         alt="@item.TenSP"
+                                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid #eee;">
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0 small fw-bold text-dark" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;">
+                                        @item.TenSP
+                                    </h6>
+                                    <small class="text-muted">x @item.SoLuong</small>
+                                </div>
+
+                                <div class="text-end">
+                                    <span class="text-primary fw-bold small">
+                                        @string.Format("{0:N0}", item.Gia * item.SoLuong) ₫
+                                    </span>
+                                </div>
+                            </div>
+                        }
                     </div>
 
                     <hr />
@@ -229,38 +254,114 @@
 
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"></script>
-    @* link thư viện của jquery, xóa dòng này là cook phần drop down *@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <script>
         $(document).ready(function () {
-            // lấy id của các phần tử có drop down
+            // --- 1. CÁC HÀM KIỂM TRA (VALIDATION) ---
+
+            // Hàm kiểm tra SĐT (Giữ nguyên)
+            function isValidPhone(phone) {
+                const regex = /^(0)(3|5|7|8|9)([0-9]{8})$/;
+                return regex.test(phone);
+            }
+
+            // Hàm kiểm tra Email (Code của bạn - đã chỉnh lại @@ thành  cho chuẩn JS)
+            const validateEmail = (email) => {
+                return String(email).toLowerCase().match(
+                    /^(([^<>()[\]\\.,;:\s@@"]+(\.[^<>()[\]\\.,;:\s@@"]+)*)|.(".+"))@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+                );
+            };
+
+            // --- 2. XỬ LÝ SỰ KIỆN SỐ ĐIỆN THOẠI ---
+            $('#SDT').on('blur', function() {
+                var phone = $(this).val().trim();
+                if(phone !== "") {
+                    if(!isValidPhone(phone)) {
+                        $('#error-sdt').text("SĐT không hợp lệ (10 số, đầu 03/05/07/08/09)").show();
+                        $(this).addClass("border-danger");
+                    } else {
+                        $('#error-sdt').hide();
+                        $(this).removeClass("border-danger").addClass("border-success");
+                    }
+                }
+            });
+            $('#SDT').on('input', function() {
+                $('#error-sdt').hide();
+                $(this).removeClass("border-danger");
+            });
+            // --- 3. XỬ LÝ SỰ KIỆN EMAIL [MỚI THÊM] ---
+            $('#EmailInput').on('blur', function () {
+                var emailVal = $(this).val().trim();
+
+                // Chỉ kiểm tra khi người dùng có nhập (vì Email không required)
+                if (emailVal !== "") {
+                    if (!validateEmail(emailVal)) {
+                        $('#error-email').text("Địa chỉ Email không đúng định dạng.").show();
+                        $(this).addClass("border-danger");
+                    } else {
+                        $('#error-email').hide();
+                        $(this).removeClass("border-danger").addClass("border-success");
+                    }
+                } else {
+                    // Nếu xóa trắng thì bỏ lỗi
+                    $('#error-email').hide();
+                    $(this).removeClass("border-danger").removeClass("border-success");
+                }
+            });
+
+            $('#EmailInput').on('input', function () {
+                $('#error-email').hide();
+                $(this).removeClass("border-danger");
+            });
+            // --- 4. CHẶN SUBMIT FORM NẾU CÓ LỖI ---
+            $('form').on('submit', function (e) {
+                var phone = $('#SDT').val().trim();
+                var email = $('#EmailInput').val().trim();
+                var hasError = false;
+
+                // Check SĐT (Bắt buộc)
+                if (!isValidPhone(phone)) {
+                    $('#error-sdt').text("Vui lòng nhập đúng số điện thoại.").show();
+                    $('#SDT').addClass("border-danger");
+                    hasError = true;
+                }
+
+                // Check Email (Không bắt buộc, nhưng nếu nhập thì phải đúng)
+                if (email !== "" && !validateEmail(email)) {
+                    $('#error-email').text("Email không hợp lệ.").show();
+                    $('#EmailInput').addClass("border-danger");
+                    hasError = true;
+                }
+
+                if (hasError) {
+                    e.preventDefault(); // Chặn gửi form
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Thông tin chưa chuẩn',
+                        text: 'Vui lòng kiểm tra lại SĐT hoặc Email!',
+                    });
+                }
+            });
+
+
+            // --- 2. LOGIC DROP DOWN ĐỊA CHỈ (GIỮ NGUYÊN) ---
             var citis = document.getElementById("city");
             var districts = document.getElementById("district");
             var wards = document.getElementById("ward");
 
-
-            // CÁCH 2: Dùng file Local (Khuyên dùng - Nhớ tạo file trước)
-             /*var urlApi = "/Content/Data/data.json";*/
-
-
             var Parameter = {
-    // Thay vì gọi file trực tiếp, ta gọi Action vừa viết
                 url: '@Url.Action("GetDiaGioiHanhChinh", "Home")',
                 method: "GET",
                 responseType: "application/json",
             };
 
-
             var promise = axios(Parameter);
             promise.then(function (result) {
-
-                // --- DÒNG BẠN CẦN THÊM ---
-                console.log("Dữ liệu tải về:", result.data);
-                // --------------------------
-
                 renderCity(result.data);
             }).catch(function (error) {
-                // Nếu lỗi thì nó sẽ hiện ở đây
                 console.error("Có lỗi xảy ra:", error);
             });
 
@@ -307,28 +408,21 @@
                 document.getElementById('quan_text').value = (quanText != "Chọn quận huyện") ? quanText : "";
                 document.getElementById('phuong_text').value = (phuongText != "Chọn phường xã") ? phuongText : "";
             }
-            // --- [THÊM MỚI] XỬ LÝ HIỆN QR CODE ---
 
-            // 1. Hàm kiểm tra để hiện/ẩn QR
+            // --- 3. LOGIC HIỆN QR CODE (GIỮ NGUYÊN) ---
             function toggleQRCode() {
-                // Lấy giá trị của radio button đang được chọn
                 var method = $('input[name="PhuongThucTT"]:checked').val();
-
-                // Kiểm tra: Nếu chọn "Thẻ ngân hàng" thì hiện QR, ngược lại thì ẩn
-                // LƯU Ý: Nếu bạn muốn hiện QR khi chọn "Tiền mặt", hãy đổi chữ bên dưới thành 'Tiền mặt'
                 if (method === 'Thẻ ngân hàng') {
-                    $('#qr-info').slideDown(); // Hiệu ứng trượt xuống
+                    $('#qr-info').slideDown();
                 } else {
-                    $('#qr-info').slideUp();   // Hiệu ứng trượt lên
+                    $('#qr-info').slideUp();
                 }
             }
 
-            // 2. Bắt sự kiện khi người dùng thay đổi lựa chọn
             $('input[name="PhuongThucTT"]').change(function () {
                 toggleQRCode();
             });
 
-            // 3. Chạy hàm 1 lần khi trang vừa tải xong (để check trạng thái mặc định)
             toggleQRCode();
         });
     </script>

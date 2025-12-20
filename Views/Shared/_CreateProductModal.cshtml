@@ -1,6 +1,4 @@
-
-﻿@model Web_Ban_Laptop.tblSanPham
-
+@model Web_Ban_Laptop.tblSanPham
 
 <style>
     .modal-dialog {
@@ -133,7 +131,6 @@
 <form id="formCreateProduct">
     <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
 
-        <!-- PHẦN 1: THÔNG TIN CƠ BẢN -->
         <div class="form-section">
             <h6><i class="fas fa-info-circle"></i> Thông tin cơ bản</h6>
             <div class="row">
@@ -172,16 +169,14 @@
 
                 <div class="col-md-4 form-group">
                     <label>Số lượng tồn kho (*)</label>
-                    @Html.TextBoxFor(m => m.SoLuongTonKho, new { @class = "form-control", @type = "number", @placeholder = "10", @value = "10" })
+                    @Html.TextBoxFor(m => m.SoLuongTonKho, new { @class = "form-control", @type = "number", @placeholder = "10", @value = "10", @required = "required" })
                 </div>
             </div>
         </div>
 
-        <!-- PHẦN 2: HÌNH ẢNH -->
         <div class="form-section">
             <h6><i class="fas fa-image"></i> Hình ảnh</h6>
 
-            <!-- Ảnh đại diện -->
             <div class="form-group">
                 <label>Ảnh đại diện (*)</label>
                 <div class="upload-area" onclick="document.getElementById('mainImageInput').click()">
@@ -194,7 +189,6 @@
                 <img id="mainImagePreview" class="main-image-preview" />
             </div>
 
-            <!-- Danh sách hình ảnh sản phẩm -->
             <div class="form-group">
                 <label>Danh sách hình ảnh sản phẩm</label>
                 <div class="upload-area" onclick="document.getElementById('multipleImageInput').click()">
@@ -205,7 +199,6 @@
                 <input type="file" id="multipleImageInput" accept="image/*" multiple style="display: none;" />
 
                 <div id="imageList" class="image-list mt-3">
-                    <!-- Danh sách ảnh sẽ hiển thị ở đây -->
                 </div>
                 <small class="text-muted d-block mt-2">
                     <i class="fas fa-info-circle"></i> Đã thêm <span id="imageCount">0</span> hình ảnh
@@ -213,93 +206,89 @@
             </div>
         </div>
 
-        <!-- PHẦN 3: ĐẶC ĐIỂM NỔI BẬT -->
         <div class="form-section">
             <h6><i class="fas fa-star"></i> Đặc điểm nổi bật</h6>
             <div class="form-group">
-                @Html.TextAreaFor(m => m.DacDiemNoiBat, new { @class = "form-control", @rows = "3", @placeholder = "Nhập các đặc điểm nổi bật của sản phẩm" })
+                @Html.TextAreaFor(m => m.DacDiemNoiBat, new { @class = "form-control", @rows = "3", @placeholder = "Nhập các đặc điểm nổi bật của sản phẩm (Tùy chọn)" })
             </div>
         </div>
 
-        <!-- PHẦN 4: CẤU HÌNH PHẦN CỨNG -->
         <div class="form-section">
             <h6><i class="fas fa-microchip"></i> Cấu hình phần cứng</h6>
             <div class="row">
                 <div class="col-md-6 form-group">
-                    <label>Loại CPU</label>
-                    @Html.TextBoxFor(m => m.LoaiCPU, new { @class = "form-control", @placeholder = "VD: Intel Core i7-13700H" })
+                    <label>Loại CPU (*)</label>
+                    @Html.TextBoxFor(m => m.LoaiCPU, new { @class = "form-control", @placeholder = "VD: Intel Core i7-13700H", @required = "required" })
                 </div>
 
                 <div class="col-md-6 form-group">
-                    <label>Card đồ họa</label>
-                    @Html.TextBoxFor(m => m.CardDoHoa, new { @class = "form-control", @placeholder = "VD: NVIDIA RTX 4060" })
+                    <label>Card đồ họa (*)</label>
+                    @Html.TextBoxFor(m => m.CardDoHoa, new { @class = "form-control", @placeholder = "VD: NVIDIA RTX 4060", @required = "required" })
                 </div>
 
                 <div class="col-md-6 form-group">
                     <label>Loại RAM</label>
-                    @Html.TextBoxFor(m => m.LoaiRAM, new { @class = "form-control", @placeholder = "VD: DDR5" })
+                    @Html.TextBoxFor(m => m.LoaiRAM, new { @class = "form-control", @placeholder = "VD: DDR5 (Tùy chọn)" })
                 </div>
 
                 <div class="col-md-6 form-group">
-                    <label>Dung lượng RAM</label>
-                    @Html.TextBoxFor(m => m.DungLuongRAM, new { @class = "form-control", @placeholder = "VD: 16GB" })
+                    <label>Dung lượng RAM (*)</label>
+                    @Html.TextBoxFor(m => m.DungLuongRAM, new { @class = "form-control", @placeholder = "VD: 16GB", @required = "required" })
                 </div>
 
                 <div class="col-md-6 form-group">
                     <label>Số khe RAM</label>
-                    @Html.TextBoxFor(m => m.SoKheRAM, new { @class = "form-control", @placeholder = "VD: 2" })
+                    @Html.TextBoxFor(m => m.SoKheRAM, new { @class = "form-control", @placeholder = "VD: 2 (Tùy chọn)" })
                 </div>
 
                 <div class="col-md-6 form-group">
-                    <label>Ổ cứng</label>
-                    @Html.TextBoxFor(m => m.OCung, new { @class = "form-control", @placeholder = "VD: 512GB SSD NVMe" })
+                    <label>Ổ cứng (*)</label>
+                    @Html.TextBoxFor(m => m.OCung, new { @class = "form-control", @placeholder = "VD: 512GB SSD NVMe", @required = "required" })
                 </div>
             </div>
         </div>
 
-        <!-- PHẦN 5: MÀN HÌNH -->
         <div class="form-section">
             <h6><i class="fas fa-desktop"></i> Màn hình</h6>
             <div class="row">
                 <div class="col-md-4 form-group">
-                    <label>Kích thước màn hình</label>
-                    @Html.TextBoxFor(m => m.KichThuocManHinh, new { @class = "form-control", @placeholder = "VD: 15.6 inch" })
+                    <label>Kích thước màn hình (*)</label>
+                    @Html.TextBoxFor(m => m.KichThuocManHinh, new { @class = "form-control", @placeholder = "VD: 15.6 inch", @required = "required" })
                 </div>
 
                 <div class="col-md-4 form-group">
-                    <label>Độ phân giải</label>
-                    @Html.TextBoxFor(m => m.DoPhanGiaiManHinh, new { @class = "form-control", @placeholder = "VD: 1920x1080 FHD" })
+                    <label>Độ phân giải (*)</label>
+                    @Html.TextBoxFor(m => m.DoPhanGiaiManHinh, new { @class = "form-control", @placeholder = "VD: 1920x1080 FHD", @required = "required" })
                 </div>
 
                 <div class="col-md-4 form-group">
-                    <label>Công nghệ màn hình</label>
-                    @Html.TextBoxFor(m => m.CongNgheManHinh, new { @class = "form-control", @placeholder = "VD: IPS, 144Hz" })
+                    <label>Công nghệ màn hình (*)</label>
+                    @Html.TextBoxFor(m => m.CongNgheManHinh, new { @class = "form-control", @placeholder = "VD: IPS, 144Hz", @required = "required" })
                 </div>
             </div>
         </div>
 
-        <!-- PHẦN 6: PIN & HỆ ĐIỀU HÀNH -->
         <div class="form-section">
             <h6><i class="fas fa-battery-full"></i> Pin & Hệ điều hành</h6>
             <div class="row">
                 <div class="col-md-6 form-group">
-                    <label>Pin</label>
-                    @Html.TextBoxFor(m => m.Pin, new { @class = "form-control", @placeholder = "VD: 6-cell, 86Wh" })
+                    <label>Pin (*)</label>
+                    @Html.TextBoxFor(m => m.Pin, new { @class = "form-control", @placeholder = "VD: 6-cell, 86Wh", @required = "required" })
                 </div>
 
                 <div class="col-md-6 form-group">
-                    <label>Hệ điều hành</label>
-                    @Html.TextBoxFor(m => m.HeDieuHanh, new { @class = "form-control", @placeholder = "VD: Windows 11 Home" })
+                    <label>Hệ điều hành (*)</label>
+                    @Html.TextBoxFor(m => m.HeDieuHanh, new { @class = "form-control", @placeholder = "VD: Windows 11 Home", @required = "required" })
                 </div>
             </div>
         </div>
 
-        <!-- PHẦN 7: CỔNG GIAO TIẾP -->
         <div class="form-section">
-            <h6><i class="fas fa-plug"></i> Cổng giao tiếp</h6>
-            <div class="form-group">
-                @Html.TextAreaFor(m => m.CongGiaoTiep, new { @class = "form-control", @rows = "3", @placeholder = "VD: 2x USB 3.2, 1x USB-C Thunderbolt 4, HDMI 2.1, Jack 3.5mm" })
-            </div>
+            <h6>
+                <i class="fas fa-plug"></i> Cổng giao tiếp (*)</label>
+                <div class="form-group">
+                    @Html.TextAreaFor(m => m.CongGiaoTiep, new { @class = "form-control", @rows = "3", @placeholder = "VD: 2x USB 3.2, 1x USB-C Thunderbolt 4, HDMI 2.1...", @required = "required" })
+                </div>
         </div>
 
     </div>
@@ -321,7 +310,6 @@
     $('#mainImageInput').on('change', function (e) {
         var file = e.target.files[0];
         if (file) {
-            // <--- SỬA: Thêm tham số 'main' vào hàm
             uploadSingleImage(file, 'main', function (fileName) {
                 // Lưu tên file vào hidden input
                 $('#mainImageFileName').val(fileName);
@@ -343,7 +331,6 @@
         if (files.length > 0) {
             // Upload từng file
             Array.from(files).forEach(function (file) {
-                // <--- SỬA: Thêm tham số 'related' vào hàm
                 uploadSingleImage(file, 'related', function (fileName) {
                     // Thêm vào mảng
                     uploadedImages.push(fileName);
@@ -360,12 +347,9 @@
     });
 
     // ============== 3. HÀM UPLOAD (SỬA LOGIC GỬI AJAX) ==============
-    // <--- SỬA: Thêm tham số folderType vào định nghĩa hàm
     function uploadSingleImage(file, folderType, callback) {
         var formData = new FormData();
         formData.append('file', file);
-
-        // <--- SỬA: Gửi thêm tham số type sang Controller
         formData.append('type', folderType);
 
         $.ajax({
@@ -387,7 +371,7 @@
         });
     }
 
-    // Hiển thị preview ảnh đã upload (Giữ nguyên)
+    // Hiển thị preview ảnh đã upload
     function addImagePreview(file, fileName) {
         var reader = new FileReader();
         reader.onload = function (e) {
@@ -408,33 +392,52 @@
         reader.readAsDataURL(file);
     }
 
-    // Xóa ảnh (Giữ nguyên)
+    // Xóa ảnh
     function removeImage(btn, fileName) {
-        // Xóa khỏi mảng
         uploadedImages = uploadedImages.filter(function (name) {
             return name !== fileName;
         });
-
-        // Xóa khỏi giao diện
         $(btn).closest('.image-item').remove();
         updateImageCount();
     }
 
-    // Cập nhật số lượng ảnh (Giữ nguyên)
+    // Cập nhật số lượng ảnh
     function updateImageCount() {
         $('#imageCount').text(uploadedImages.length);
     }
 
-    // ============== SUBMIT FORM (Giữ nguyên) ==============
-    // ============== SUBMIT FORM (Code MỚI dùng FormData - Fix lỗi Font & Ảnh) ==============
+    // ============== SUBMIT FORM (CÓ VALIDATION) ==============
     $('#formCreateProduct').on('submit', function (e) {
         e.preventDefault();
 
-        // 1. Dùng FormData: Tự động lấy toàn bộ input trong form (Gồm cả Tiếng Việt chuẩn)
+        // --- BẮT ĐẦU VALIDATION THỦ CÔNG ---
+
+        // 1. Kiểm tra Danh mục (Phải chọn ít nhất 1)
+        if ($('input[name="DanhMucIds"]:checked').length === 0) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire('Cảnh báo', 'Vui lòng chọn ít nhất một danh mục sản phẩm!', 'warning');
+            } else {
+                alert('Vui lòng chọn ít nhất một danh mục sản phẩm!');
+            }
+            return; // Dừng lại không gửi
+        }
+
+        // 2. Kiểm tra Ảnh đại diện (Phải upload rồi)
+        var mainImg = $('#mainImageFileName').val();
+        if (!mainImg || mainImg.trim() === '') {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire('Cảnh báo', 'Vui lòng upload ảnh đại diện cho sản phẩm!', 'warning');
+            } else {
+                alert('Vui lòng upload ảnh đại diện cho sản phẩm!');
+            }
+            return; // Dừng lại không gửi
+        }
+
+        // --- KẾT THÚC VALIDATION ---
+
         var formData = new FormData(this);
 
-        // 2. Thêm danh sách tên ảnh đã upload vào FormData
-        // (Controller sẽ nhận được biến List<string> HinhAnhUrls)
+        // Thêm danh sách tên ảnh đã upload vào FormData
         uploadedImages.forEach(function (fileName) {
             formData.append("HinhAnhUrls", fileName);
         });
@@ -443,10 +446,8 @@
             url: '/Admin/CreateProduct',
             type: 'POST',
             data: formData,
-            
-            // 3. HAI DÒNG NÀY BẮT BUỘC ĐỂ KHÔNG BỊ LỖI
-            processData: false, 
-            contentType: false, 
+            processData: false,
+            contentType: false,
 
             success: function (response) {
                 if (response.success) {
@@ -470,6 +471,4 @@
     $(document).ready(function () {
         updateImageCount();
     });
-
 </script>
-

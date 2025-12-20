@@ -3,10 +3,15 @@
 @{
     ViewBag.Title = "Đơn hàng của tôi";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    // --- Lọc bỏ các đơn hàng "Đã hủy" ---
+    var danhSachHienThi = Model.Where(d => d.TrangThaiDH != "Đã hủy")
+                               .OrderByDescending(x => x.NgayDH)
+                               .ToList();
+    // ----------------------------------------------------
 }
 
 <style>
-    /* CSS riêng cho trang đơn hàng để giống ảnh mẫu */
+    /* CSS riêng cho trang đơn hàng */
     .order-card {
         background: #fff;
         border: 1px solid #e1e1e1;
@@ -26,23 +31,42 @@
         flex-wrap: wrap;
     }
 
-    /* Badge trạng thái */
+    /* --- CẬP NHẬT: Badge 4 Trạng thái --- */
     .status-badge {
         font-size: 0.8rem;
         padding: 5px 12px;
         border-radius: 20px;
         font-weight: 600;
         margin-left: 10px;
+        display: inline-block;
     }
 
+    /* 1. Đang chờ xử lý (Vàng) */
     .status-pending {
-        background-color: #fff3cd; /* Màu vàng nhạt */
+        background-color: #fff3cd;
         color: #856404;
+        border: 1px solid #ffeeba;
     }
 
-    .status-processed {
-        background-color: #d4edda; /* Màu xanh nhạt */
-        color: #155724;
+    /* 2. Đang giao hàng (Xanh dương) */
+    .status-shipping {
+        background-color: #cff4fc;
+        color: #055160;
+        border: 1px solid #b6effb;
+    }
+
+    /* 3. Hoàn thành (Xanh lá) */
+    .status-completed {
+        background-color: #d1e7dd;
+        color: #0f5132;
+        border: 1px solid #badbcc;
+    }
+
+    /* 4. Đã hủy (Đỏ) */
+    .status-cancelled {
+        background-color: #f8d7da;
+        color: #842029;
+        border: 1px solid #f5c2c7;
     }
 
     /* Danh sách sản phẩm */
@@ -72,7 +96,7 @@
 
     .product-price {
         font-weight: bold;
-        color: #dc3545; /* Màu đỏ cho giá */
+        color: #dc3545;
     }
 
     /* Thông tin người nhận */
@@ -102,39 +126,39 @@
         color: #dc3545;
     }
 
-    /* Nút hành động (nếu có) */
-    .btn-action {
-        border: 1px solid #ddd;
+    /* Nút hành động */
+    .btn-action-cancel {
+        border: 1px solid #dc3545;
         background: #fff;
+        color: #dc3545;
         font-size: 0.85rem;
-        padding: 5px 15px;
+        padding: 6px 15px;
         border-radius: 4px;
         transition: all 0.2s;
         text-decoration: none;
-        color: #333;
+        font-weight: 500;
     }
 
-        .btn-action:hover {
-            background: #f8f9fa;
-            border-color: #ccc;
+        .btn-action-cancel:hover {
+            background: #dc3545;
+            color: #fff;
         }
-
 </style>
 
 <div class="container my-5">
     <h4 class="mb-4 fw-bold">Lịch sử đơn hàng</h4>
 
-    @if (Model == null || !Model.Any())
+    @if (danhSachHienThi == null || !danhSachHienThi.Any())
     {
         <div class="alert alert-info text-center py-5">
-            <img src="~/Content/Icons/ICON_cart.png" style="width:50px; opacity:0.5; margin-bottom:15px" />
+            <i class="fas fa-shopping-bag fa-3x mb-3 text-muted"></i>
             <p>Bạn chưa có đơn hàng nào.</p>
             <a href="@Url.Action("TrangChu", "Home")" class="btn btn-primary mt-2">Mua sắm ngay</a>
         </div>
     }
     else
     {
-        foreach (var donHang in Model)
+        foreach (var donHang in danhSachHienThi.OrderByDescending(x => x.NgayDH))
         {
             <div class="order-card">
                 <div class="order-header">
@@ -142,26 +166,41 @@
                         <div class="d-flex align-items-center mb-1">
                             <strong>Mã đơn hàng: #@donHang.MaDH</strong>
 
-                            @if (donHang.TrangThaiDH == "Đã xử lý")
-                            {
-                                <span class="status-badge status-processed">Đã xử lý</span>
-                            }
-                            else
+                            @* --- LOGIC HIỂN THỊ TRẠNG THÁI --- *@
+                            @if (donHang.TrangThaiDH == "Đang chờ xử lý")
                             {
                                 <span class="status-badge status-pending">Đang chờ xử lý</span>
                             }
+                            else if (donHang.TrangThaiDH == "Đang giao hàng")
+                            {
+                                <span class="status-badge status-shipping"><i class="fas fa-truck"></i> Đang giao hàng</span>
+                            }
+                            else if (donHang.TrangThaiDH == "Hoàn thành")
+                            {
+                                <span class="status-badge status-completed"><i class="fas fa-check"></i> Hoàn thành</span>
+                            }
+                            else if (donHang.TrangThaiDH == "Đã hủy")
+                            {
+                                <span class="status-badge status-cancelled"><i class="fas fa-times"></i> Đã hủy</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-pending">@donHang.TrangThaiDH</span>
+                            }
                         </div>
                         <div class="text-muted small">
-                            Ngày đặt: @donHang.NgayDH.ToString("dd/MM/yyyy HH:mm")
+                            Ngày đặt: @(donHang.NgayDH != null ? donHang.NgayDH.ToString("dd/MM/yyyy HH:mm") : "")
                         </div>
                         <div class="text-muted small">
-                            Phương thức thanh toán: Thanh toán khi nhận hàng
+                            Thanh toán: @(donHang.tblThanhToans.FirstOrDefault()?.TrangThaiTT ?? "Thanh toán khi nhận hàng (COD)")
                         </div>
                     </div>
 
-                    @if (donHang.TrangThaiDH != "Đã xử lý")
+                    @* --- LOGIC NÚT HỦY: Chỉ hiện khi đang chờ xử lý --- *@
+                    @if (donHang.TrangThaiDH == "Đang chờ xử lý")
                     {
-                        <a href="#" class="btn-action-cancel">Hủy đơn hàng</a>
+                        @* Bạn cần tạo Action HuyDonHang trong HomeController để xử lý cái này *@
+                        <a href="#" onclick="confirmCancel(@donHang.MaDH)" class="btn-action-cancel">Hủy đơn hàng</a>
                     }
                 </div>
 
@@ -176,7 +215,11 @@
                                      alt="@(sanPham?.TenSP)" class="product-img" onerror="this.src='https://via.placeholder.com/80'" />
 
                                 <div class="product-info">
-                                    <h6 class="mb-1 fw-bold">@(sanPham?.TenSP ?? "Sản phẩm không tồn tại")</h6>
+                                    <h6 class="mb-1 fw-bold">
+                                        <a href="@Url.Action("ChiTietSanPham", "Home", new { id = sanPham?.IDSP })" class="text-decoration-none text-dark">
+                                            @(sanPham?.TenSP ?? "Sản phẩm không tồn tại")
+                                        </a>
+                                    </h6>
                                     <div class="small text-muted">Số lượng: @chiTiet.SoLuong</div>
                                     <div class="small text-muted">Đơn giá: @string.Format("{0:N0}", chiTiet.GiaBan) ₫</div>
                                 </div>
@@ -190,36 +233,72 @@
                 </div>
 
                 <div class="order-receiver-info">
-                    <div class="fw-bold text-dark mb-1">Thông tin nhận hàng:</div>
-                    <div>Họ tên: @donHang.TenNguoiNhan</div>
-                    <div>SĐT: @donHang.SDTNguoiNhan</div>
-                    <div>Địa chỉ: @donHang.DiaChiGiaoHang</div>
-                    <div>Ghi chú: @donHang.GhiChu</div>
+                    <div class="fw-bold text-dark mb-1"><i class="fas fa-map-marker-alt text-danger"></i> Thông tin nhận hàng:</div>
+                    <div><strong>@donHang.TenNguoiNhan</strong> | @donHang.SDTNguoiNhan</div>
+                    <div>@donHang.DiaChiGiaoHang</div>
+                    @if (!string.IsNullOrEmpty(donHang.GhiChu))
+                    {
+                        <div class="text-muted fst-italic mt-1">"Ghi chú: @donHang.GhiChu"</div>
+                    }
                 </div>
 
                 <div class="order-footer">
                     @{
-                        decimal tongTien = 0;
+                        decimal tongTienHang = 0;
                         if (donHang.tblChiTietDHs != null)
                         {
-                            // Lưu ý: Database của bạn dùng cột 'GiaBan' trong tblChiTietDH, không phải 'DonGia'
-                            tongTien = donHang.tblChiTietDHs.Sum(c => (c.GiaBan) * (c.SoLuong));
+                            tongTienHang = donHang.tblChiTietDHs.Sum(c => (c.GiaBan) * (c.SoLuong));
                         }
+                        decimal phiShip = donHang.PhiVanChuyen ?? 0;
                     }
                     <div class="mb-1">
                         <span class="total-label">Tạm tính:</span>
-                        <span>@string.Format("{0:N0}", tongTien) ₫</span>
+                        <span>@string.Format("{0:N0}", tongTienHang) ₫</span>
                     </div>
                     <div class="mb-1">
                         <span class="total-label">Phí vận chuyển:</span>
-                        <span class="text-success">@(donHang.PhiVanChuyen > 0 ? string.Format("{0:N0} ₫", donHang.PhiVanChuyen) : "Miễn phí")</span>
+                        <span class="text-success">@(phiShip > 0 ? string.Format("{0:N0} ₫", phiShip) : "Miễn phí")</span>
                     </div>
-                    <div>
-                        <span class="total-label fw-bold text-dark">Tổng cộng:</span>
-                        <span class="total-price">@string.Format("{0:N0}", tongTien + (donHang.PhiVanChuyen ?? 0)) ₫</span>
+                    <div class="border-top pt-2 mt-2">
+                        <span class="total-label fw-bold text-dark">TỔNG CỘNG:</span>
+                        <span class="total-price">@string.Format("{0:N0}", tongTienHang + phiShip) ₫</span>
                     </div>
                 </div>
             </div>
         }
     }
 </div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmCancel(maDH) {
+            Swal.fire({
+                title: 'Bạn chắc chắn muốn hủy?',
+                text: "Đơn hàng sẽ bị hủy và không thể khôi phục!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Đúng, hủy đơn!',
+                cancelButtonText: 'Không'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Gọi Ajax để hủy đơn (Bạn cần tạo Action HuyDon trong HomeController)
+                     $.ajax({
+                        url: '@Url.Action("HuyDonHang", "Home")', // Tạo Action này sau
+                        type: 'POST',
+                        data: { maDH: maDH },
+                        success: function (res) {
+                            if (res.success) {
+                                Swal.fire('Đã hủy!', res.message, 'success').then(() => location.reload());
+                            } else {
+                                Swal.fire('Lỗi!', res.message, 'error');
+                            }
+                        }
+                    });
+                }
+            })
+        }
+    </script>
+}

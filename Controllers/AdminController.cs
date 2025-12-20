@@ -44,7 +44,7 @@ namespace Web_Ban_Laptop.Controllers
                     Session["AdminUser"] = user;
                     Session["AdminName"] = user.HoTen;
 
-                    return RedirectToAction("TrangChu");
+                    return RedirectToAction("Dashboard");
                 }
                 else
                 {
@@ -1081,14 +1081,32 @@ namespace Web_Ban_Laptop.Controllers
                 var donHang = db.tblDonHangs.Find(maDH);
                 if (donHang != null)
                 {
-                    // Chỉ cho phép 2 trạng thái: "Đang chờ xử lý" và "Đã xử lý"
-                    if (trangThaiMoi != "Đang chờ xử lý" && trangThaiMoi != "Đã xử lý")
+                    // Danh sách trạng thái hợp lệ cho quy trình thủ công
+                    string[] validStatus = { "Đang chờ xử lý", "Đang giao hàng", "Hoàn thành", "Đã hủy" };
+
+                    if (!validStatus.Contains(trangThaiMoi))
                     {
                         return Json(new { success = false, message = "Trạng thái không hợp lệ!" });
                     }
 
+                    // --- XỬ LÝ LOGIC KHI CHUYỂN TRẠNG THÁI ---
+
+                    // 1. Nếu chuyển sang "Đã hủy" -> Cộng lại số lượng tồn kho (QUAN TRỌNG)
+                    if (trangThaiMoi == "Đã hủy" && donHang.TrangThaiDH != "Đã hủy")
+                    {
+                        // Logic hoàn kho: Lấy chi tiết đơn hàng -> cộng lại vào tblSanPham
+                        var chiTiets = db.tblChiTietDHs.Where(ct => ct.MaDH == maDH).ToList();
+                        foreach (var item in chiTiets)
+                        {
+                            var sp = db.tblSanPhams.Find(item.IDSP);
+                            if (sp != null) sp.SoLuongTonKho += item.SoLuong;
+                        }
+                    }
+
+                    // 2. Cập nhật trạng thái
                     donHang.TrangThaiDH = trangThaiMoi;
                     db.SaveChanges();
+
                     return Json(new { success = true, message = "Cập nhật trạng thái thành công!" });
                 }
                 return Json(new { success = false, message = "Không tìm thấy đơn hàng!" });
@@ -1129,46 +1147,46 @@ namespace Web_Ban_Laptop.Controllers
             ViewBag.TongLienHe = db.tblLienHes.Count();
 
             // SỬA LỖI: Đơn hàng mới (7 ngày gần đây)
-            var sevenDaysAgo = DateTime.Now.AddDays(-7);
-            var donHangMoi = db.tblDonHangs
-                .Where(d => d.NgayDH >= sevenDaysAgo)
-                .OrderByDescending(d => d.NgayDH)
-                .Take(10)
-                .ToList();
-            ViewBag.DonHangMoi = donHangMoi;
+            //var sevenDaysAgo = DateTime.Now.AddDays(-7);
+            //var donHangMoi = db.tblDonHangs
+            //    .Where(d => d.NgayDH >= sevenDaysAgo)
+            //    .OrderByDescending(d => d.NgayDH)
+            //    .Take(10)
+            //    .ToList();
+            //ViewBag.DonHangMoi = donHangMoi;
 
-            // Liên hệ mới chưa đọc
-            var lienHeMoi = db.tblLienHes
-                .OrderByDescending(l => l.NgayLH)
-                .Take(5)
-                .ToList();
-            ViewBag.LienHeMoi = lienHeMoi;
+            //// Liên hệ mới chưa đọc
+            //var lienHeMoi = db.tblLienHes
+            //    .OrderByDescending(l => l.NgayLH)
+            //    .Take(5)
+            //    .ToList();
+            //ViewBag.LienHeMoi = lienHeMoi;
 
-            // THÊM: Thống kê đơn hàng 7 ngày gần đây cho biểu đồ
-            var sevenDaysAgoForChart = DateTime.Now.AddDays(-6).Date;
-            var donHang7Ngay = db.tblDonHangs
-                .Where(d => d.NgayDH >= sevenDaysAgoForChart)
-                .GroupBy(d => DbFunctions.TruncateTime(d.NgayDH))
-                .Select(g => new { Ngay = g.Key, SoDon = g.Count() })
-                .OrderBy(x => x.Ngay)
-                .ToList();
+            //// THÊM: Thống kê đơn hàng 7 ngày gần đây cho biểu đồ
+            //var sevenDaysAgoForChart = DateTime.Now.AddDays(-6).Date;
+            //var donHang7Ngay = db.tblDonHangs
+            //    .Where(d => d.NgayDH >= sevenDaysAgoForChart)
+            //    .GroupBy(d => DbFunctions.TruncateTime(d.NgayDH))
+            //    .Select(g => new { Ngay = g.Key, SoDon = g.Count() })
+            //    .OrderBy(x => x.Ngay)
+            //    .ToList();
 
-            // Tạo mảng cho 7 ngày
-            List<int> soDonHangTheoNgay = new List<int>();
-            for (int i = 0; i < 7; i++)
-            {
-                var ngay = DateTime.Now.AddDays(-i).Date;
-                var donHangNgay = donHang7Ngay.FirstOrDefault(d => d.Ngay == ngay);
-                soDonHangTheoNgay.Insert(0, donHangNgay != null ? donHangNgay.SoDon : 0);
-            }
-            ViewBag.SoDonHangTheoNgay = soDonHangTheoNgay;
+            //// Tạo mảng cho 7 ngày
+            //List<int> soDonHangTheoNgay = new List<int>();
+            //for (int i = 0; i < 7; i++)
+            //{
+            //    var ngay = DateTime.Now.AddDays(-i).Date;
+            //    var donHangNgay = donHang7Ngay.FirstOrDefault(d => d.Ngay == ngay);
+            //    soDonHangTheoNgay.Insert(0, donHangNgay != null ? donHangNgay.SoDon : 0);
+            //}
+            //ViewBag.SoDonHangTheoNgay = soDonHangTheoNgay;
 
-            // THÊM: Thống kê theo trạng thái
-            ViewBag.DonChoXuLy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đang chờ xử lý");
-            ViewBag.DonDaXuLy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đã xử lý");
-            ViewBag.DonDangGiao = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đang giao hàng");
-            ViewBag.DonHoanThanh = db.tblDonHangs.Count(d => d.TrangThaiDH == "Hoàn thành");
-            ViewBag.DonDaHuy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đã hủy");
+            //// THÊM: Thống kê theo trạng thái
+            //ViewBag.DonChoXuLy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đang chờ xử lý");
+            //ViewBag.DonDaXuLy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đã xử lý");
+            //ViewBag.DonDangGiao = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đang giao hàng");
+            //ViewBag.DonHoanThanh = db.tblDonHangs.Count(d => d.TrangThaiDH == "Hoàn thành");
+            //ViewBag.DonDaHuy = db.tblDonHangs.Count(d => d.TrangThaiDH == "Đã hủy");
 
             ViewBag.Title = "Dashboard";
             return View();

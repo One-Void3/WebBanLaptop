@@ -109,7 +109,7 @@ create table tblDonHang
 	GhiChu nvarchar(500),
 	TrangThaiDH nvarchar(50) default N'Đang chờ xử lý',
 	PhiVanChuyen decimal(18,2) default 0,
-	constraint CK_TrangThaiDH check(TrangThaiDH in(N'Đang chờ xử lý',N'Đã xử lý')),
+	constraint CK_TrangThaiDH check(TrangThaiDH in(N'Đang chờ xử lý',N'Đã xử lý',N'Đã hủy')),
 	constraint CK_PhiVanChuyen check(PhiVanChuyen >=0),
 	constraint PK_tblDonHang primary key(MaDH),
 	constraint FK_tblDonHang_tblNguoiDung foreign key(IDND) references tblNguoiDung(IDND)

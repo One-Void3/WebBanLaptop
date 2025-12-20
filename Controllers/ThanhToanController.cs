@@ -150,9 +150,37 @@ namespace Web_Ban_Laptop.Controllers
             }
             catch (Exception ex)
             {
-                // Log exception if you have logging
+                // 1. Ghi nhận lỗi để hiện ra màn hình
                 ModelState.AddModelError("", "Có lỗi khi tạo đơn hàng: " + ex.Message);
-                ViewBag.Total = Session["CartTotal"] ?? 0;
+
+                // 2. [QUAN TRỌNG] TÍNH LẠI DỮ LIỆU CHO VIEW (để tránh bị lỗi crash trang)
+                var cart = Session["Cart"] as List<CartItem>;
+                decimal tongTienGoc = 0;
+                decimal giamGia = 0;
+
+                if (cart != null)
+                {
+                    tongTienGoc = cart.Sum(x => x.Gia * x.SoLuong);
+                }
+
+                // Tính lại giảm giá (Copy logic từ phần GET xuống)
+                int? idnd = null;
+                if (Session["IDND"] != null && int.TryParse(Session["IDND"].ToString(), out int tmp))
+                {
+                    idnd = tmp;
+                    var userInDb = db.tblNguoiDungs.Find(idnd);
+                    if (userInDb != null && userInDb.TrangThaiSV == 2)
+                    {
+                        giamGia = tongTienGoc * 0.05m;
+                    }
+                }
+
+                // 3. Gán lại vào ViewBag
+                ViewBag.TongTienGoc = tongTienGoc;
+                ViewBag.GiamGia = giamGia;
+                ViewBag.Total = tongTienGoc - giamGia; // Tổng thanh toán cuối cùng
+
+                // 4. Trả về View
                 return View();
             }
         }

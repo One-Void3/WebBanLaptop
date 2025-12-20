@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
@@ -24,22 +25,22 @@ namespace Web_Ban_Laptop.Controllers
                  group dg by dg.IDSP into g // tới bước này mới chỉ là nhóm đánh giá chưa phải sản phẩm
                  select g.FirstOrDefault().tblSanPham)
                 .Distinct()
+                .Take(10)
                 .ToList();
 
             // ===================== SẢN PHẨM MỚI (7 NGÀY) =====================
-            DateTime threeDaysAgo = DateTime.Now.AddDays(-7);
+           
 
-            var sanPhamMoi =
-                (from dg in db.tblDanhGias
-                 where dg.NgayDanhGia >= threeDaysAgo
-                 group dg by dg.IDSP into g
-                 select g.FirstOrDefault().tblSanPham)
-                .Distinct()
-                .ToList();
+            var sanPhamMoi = db.tblSanPhams
+                       .OrderByDescending(sp => sp.IDSP)
+                       .Take(12) // Lấy top 8 sản phẩm mới nhập
+                       .ToList();
 
             // ===================== SẢN PHẨM GIẢM GIÁ =====================
             var giamGia = db.tblSanPhams
                             .Where(sp => sp.GiamGia > 0)
+                            .OrderByDescending(sp => sp.GiamGia)
+                            .Take(12)
                             .ToList();
 
             // Truyền qua View
@@ -403,6 +404,60 @@ namespace Web_Ban_Laptop.Controllers
 
         // =================== LỊCH SỬ ĐƠN HÀNG CỦA KHÁCH HÀNG ===================
 
+        [HttpPost]
+        public ActionResult HuyDonHang(int maDH)
+        {
+            try
+            {
+                // 1. Kiểm tra đăng nhập
+                if (Session["User"] == null)
+                {
+                    return Json(new { success = false, message = "Bạn cần đăng nhập để thực hiện thao tác này." });
+                }
 
+                // 2. Tìm đơn hàng
+                var donHang = db.tblDonHangs.Find(maDH);
+                if (donHang == null)
+                {
+                    return Json(new { success = false, message = "Đơn hàng không tồn tại." });
+                }
+
+                // 3. Kiểm tra quyền sở hữu (Khách hàng A không được hủy đơn của khách B)
+                var user = Session["User"] as tblNguoiDung;
+                if (donHang.IDND != user.IDND)
+                {
+                    return Json(new { success = false, message = "Bạn không có quyền hủy đơn hàng này." });
+                }
+
+                // 4. Kiểm tra trạng thái (Chỉ được hủy khi đang chờ xử lý)
+                if (donHang.TrangThaiDH != "Đang chờ xử lý")
+                {
+                    return Json(new { success = false, message = "Đơn hàng đã được xử lý hoặc giao hàng, không thể hủy." });
+                }
+
+                // 5. Cập nhật trạng thái
+                donHang.TrangThaiDH = "Đã hủy";
+
+                // 6. Hoàn lại số lượng tồn kho (QUAN TRỌNG)
+                // Vì khi đặt hàng đã trừ tồn kho, nên khi hủy phải cộng lại
+                var chiTietDH = db.tblChiTietDHs.Where(ct => ct.MaDH == maDH).ToList();
+                foreach (var item in chiTietDH)
+                {
+                    var sanPham = db.tblSanPhams.Find(item.IDSP);
+                    if (sanPham != null)
+                    {
+                        sanPham.SoLuongTonKho += item.SoLuong;
+                    }
+                }
+
+                db.SaveChanges();
+
+                return Json(new { success = true, message = "Hủy đơn hàng thành công!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Lỗi hệ thống: " + ex.Message });
+            }
+        }
     }
 }
