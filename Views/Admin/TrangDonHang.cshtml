@@ -78,6 +78,59 @@
         font-family: monospace;
         color: #6b7280;
     }
+    /* CSS CHO CÁC NÚT LỌC (FILTER BUTTONS) */
+    .filter-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        border-radius: 50px; /* Bo tròn như viên thuốc */
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        color: #555;
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+        .filter-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        /* Trạng thái Active (đang được chọn) */
+        .filter-btn.active {
+            color: #fff;
+            border-color: transparent;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        /* Màu sắc riêng cho từng trạng thái khi Active */
+        .filter-btn.active {
+            background-color: #6c757d;
+        }
+        /* Mặc định màu xám */
+
+        .filter-btn.filter-warning.active {
+            background-color: #f59e0b;
+        }
+        /* Vàng cam */
+        .filter-btn.filter-info.active {
+            background-color: #0ea5e9;
+        }
+        /* Xanh dương */
+        .filter-btn.filter-success.active {
+            background-color: #10b981;
+        }
+        /* Xanh lá */
+        .filter-btn.filter-danger.active {
+            background-color: #ef4444;
+        }
+    /* Đỏ */
 </style>
 
 <div class="content-header">
@@ -88,11 +141,40 @@
 </div>
 
 <div class="row mb-4">
-    <div class="search-box">
-        <input type="text" name="Ten" class="search-input" placeholder="Search everything">
-        <button class="btn-search">Search</button>
-    </div>
+    @using (Html.BeginForm("TimDonHang", "Admin", FormMethod.Get))
+    {
+        <div class="search-box">
+            <input type="text" name="keyword" class="search-input" placeholder="Tìm theo tên khách hàng hoặc số điện thoại">
+            <button class="btn-search">Search</button>
+        </div>
 
+    }
+<div class="filter-tabs mb-4 d-flex flex-wrap gap-2">
+    <a href="@Url.Action("TrangDonHang", "Admin")"
+       class="filter-btn @(Request.QueryString["trangThai"] == null ? "active" : "")">
+        <i class="fas fa-list-ul me-1"></i> Tất cả
+    </a>
+
+    <a href="@Url.Action("TimDonHangTheoTrangThai","Admin", new { trangThai ="Đang chờ xử lý" })"
+       class="filter-btn filter-warning @(Request.QueryString["trangThai"] == "Đang chờ xử lý" ? "active" : "")">
+        <i class="fas fa-clock me-1"></i> Chờ xử lý
+    </a>
+
+    <a href="@Url.Action("TimDonHangTheoTrangThai","Admin", new { trangThai ="Đang giao hàng" })"
+       class="filter-btn filter-info @(Request.QueryString["trangThai"] == "Đang giao hàng" ? "active" : "")">
+        <i class="fas fa-truck me-1"></i> Đang giao
+    </a>
+
+    <a href="@Url.Action("TimDonHangTheoTrangThai","Admin", new { trangThai ="Hoàn thành" })"
+       class="filter-btn filter-success @(Request.QueryString["trangThai"] == "Hoàn thành" ? "active" : "")">
+        <i class="fas fa-check-circle me-1"></i> Hoàn thành
+    </a>
+
+    <a href="@Url.Action("TimDonHangTheoTrangThai","Admin", new { trangThai ="Đã hủy" })"
+       class="filter-btn filter-danger @(Request.QueryString["trangThai"] == "Đã hủy" ? "active" : "")">
+        <i class="fas fa-times-circle me-1"></i> Đã hủy
+    </a>
+</div> 
     <div class="col-md-3">
         <div class="stat-card">
             @{ var choXuLy = Model.Count(d => d.TrangThaiDH == "Đang chờ xử lý"); }

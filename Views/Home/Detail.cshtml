@@ -5,6 +5,7 @@
     var reviews = ViewBag.Reviews as List<tblDanhGia>;
     var avg = ViewBag.AvgRating ?? 0;
     var reviewCount = ViewBag.ReviewCount ?? 0;
+    var relatedProducts = ViewBag.RelatedProducts as List<tblSanPham>;
 }
 
 <link href="@Url.Content("~/Content/TrangChu.css")" rel="stylesheet" />
@@ -93,7 +94,7 @@
         <div class="card p-3">
             <h5>Các đánh giá</h5>
             <div class="mb-3">
-                <strong class="me-2">@avg</strong>
+                <strong class="me-2">@avg.ToString("0.0")</strong>
                 <span>
                     @for (int i = 1; i <= 5; i++)
                     {
@@ -176,18 +177,21 @@
         </div>
 
         <div class="d-flex gap-2 mb-3">
-            @* 1. NÚT THÊM VÀO GIỎ (Sử dụng AJAX giống trang chủ) *@
+            @* 1. NÚT THÊM VÀO GIỎ *@
+            @* Thay đổi: Gọi hàm checkStockAndAction với tham số 'add' *@
             <button type="button"
-                    onclick="addToCartAjax(@Model.IDSP)"
+                    onclick="checkStockAndAction(@Model.IDSP, @Model.SoLuongTonKho, 'add')"
                     class="btn btn-primary"
-                    style="background-color:#1e6fdb; border:none">
+                    style="background-color:#1e6fdb; border:none; opacity: @(Model.SoLuongTonKho > 0 ? "1" : "0.6")">
                 Thêm vào giỏ hàng
             </button>
 
-            @* 2. NÚT MUA NGAY (Sử dụng Link truyền thống để chuyển hướng sang Giỏ hàng) *@
-            <a href="@Url.Action("AddToCart", "GioHang", new { id = Model.IDSP })"
+            @* 2. NÚT MUA NGAY *@
+            @* Thay đổi: Xóa href trực tiếp, chuyển sang gọi hàm JS với tham số 'buy' *@
+            <a href="javascript:void(0);"
+               onclick="checkStockAndAction(@Model.IDSP, @Model.SoLuongTonKho, 'buy')"
                class="btn btn-warning"
-               style="background-color:#ff6b00; color:#fff; border:none; text-decoration:none; display:flex; align-items:center;">
+               style="background-color:#ff6b00; color:#fff; border:none; text-decoration:none; display:flex; align-items:center; opacity: @(Model.SoLuongTonKho > 0 ? "1" : "0.6")">
                 Mua ngay
             </a>
         </div>
@@ -217,34 +221,94 @@
             </ul>
         </div>
     </div>
+    @if (relatedProducts != null && relatedProducts.Any())
+    {
+        <div class="col-12 mt-5">
+            <h4 class="fw-bold mb-4 border-bottom pb-2">Sản phẩm liên quan</h4>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @foreach (var item in relatedProducts)
+                {
+                    <div class="col">
+                        @* Gọi lại Partial View _ProductCard và truyền item vào *@
+                        @Html.Partial("_ProductCardPartial", item)
+                    </div>
+                }
+            </div>
+        </div>
+    }
 </div>
 
-</div>
+
 
 @section Scripts {
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
     <script>
         $(document).ready(function () {
             // Kiểm tra xem code có chạy không bằng cách in ra Console
             console.log("Script đã chạy!");
-
             // Bắt sự kiện click vào ảnh có class 'thumb-img'
             $(".thumb-img").on("click", function () {
-                console.log("Đã click vào ảnh nhỏ!"); // Kiểm tra xem click có ăn không
-
                 // 1. Lấy đường dẫn (src) của ảnh nhỏ vừa được click
                 var newSrc = $(this).attr("src");
-
                 // 2. Gán đường dẫn đó cho ảnh lớn (có id là main-image)
                 $("#main-image").attr("src", newSrc);
-
                 // 3. (Hiệu ứng phụ) Làm đẹp border
-                $(".thumb-container").css("border-color", "#e9ecef"); // Reset viền
-                $(this).parent().css("border-color", "#1e6fdb");      // Active viền
+                $(".thumb-container").css("border-color", "#e9ecef");
+                $(this).parent().css("border-color", "#1e6fdb");
             });
         });
+
+        // --- HÀM KIỂM TRA TỒN KHO VÀ XỬ LÝ MUA HÀNG (MỚI) ---
+        function checkStockAndAction(id, stock, actionType) {
+            // 1. Kiểm tra tồn kho
+            if (stock <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hết hàng!',
+                    text: 'Sản phẩm này hiện tại đã hết hàng.',
+                    confirmButtonColor: '#d33'
+                });
+                return; // Dừng lại, không làm gì tiếp
+            }
+
+            // 2. Nếu còn hàng thì xử lý theo loại hành động
+            if (actionType === 'add') {
+                // Gọi hàm thêm giỏ hàng Ajax cũ của bạn
+                addToCartAjax(id);
+            }
+            else if (actionType === 'buy') {
+                // Chuyển hướng sang trang thêm giỏ hàng (Mua ngay)
+                window.location.href = '@Url.Action("AddToCart", "GioHang")/' + id;
+            }
+        }
+
+        // Hàm addToCartAjax gốc của bạn (để tham khảo, nếu bạn đã để ở _Layout thì không cần copy lại)
+        function addToCartAjax(idSP) {
+             $.ajax({
+                url: '/GioHang/AddToCartJson',
+                type: 'POST',
+                data: { id: idSP },
+                success: function (res) {
+                    if (res.success) {
+                        $("#cart-count").text(res.count).show();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công',
+                            text: 'Đã thêm vào giỏ hàng!',
+                            showConfirmButton: false,
+                            timer: 1500,
+                            toast: true,
+                            position: 'top-end'
+                        });
+                    } else {
+                        Swal.fire('Lỗi', res.msg, 'error');
+                    }
+                },
+                error: function () { alert("Lỗi hệ thống"); }
+            });
+        }
     </script>
 }

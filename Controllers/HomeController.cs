@@ -249,18 +249,18 @@ namespace Web_Ban_Laptop.Controllers
         // =================== CHI TIẾT SẢN PHẨM ===================
         public ActionResult Detail(int id)
         {
-            // 1. SỬA LẠI: Lấy sản phẩm KÈM LUÔN danh sách ảnh (Include) ngay từ đầu
-            // Lưu ý: .Find() không hỗ trợ Include, nên phải dùng .FirstOrDefault()
+            // 1. Lấy sản phẩm + Ảnh
             var sp = db.tblSanPhams.Include("tblHinAnhs").FirstOrDefault(x => x.IDSP == id);
             if (sp == null) return HttpNotFound();
 
-            // --- LOGIC CŨ (Giữ nguyên) ---
+            // 2. Lấy danh sách đánh giá
             var reviews = db.tblDanhGias.Where(x => x.IDSP == id).OrderByDescending(x => x.NgayDanhGia).ToList();
             ViewBag.Reviews = reviews;
             ViewBag.ReviewCount = reviews.Count;
-            ViewBag.AvgRating = reviews.Any() ? reviews.Average(x => x.SoSao) : 0;
+            double diemTB = reviews.Any() ? reviews.Average(x => x.SoSao ?? 0) : 0;
+            ViewBag.AvgRating = Math.Round(diemTB, 1);
 
-            // --- LOGIC MỚI: KIỂM TRA QUYỀN ĐÁNH GIÁ ---
+            // 3. Kiểm tra quyền đánh giá (Đã thêm điều kiện Hoàn thành)
             bool canReview = false;
             string reviewMessage = "";
 
@@ -269,28 +269,19 @@ namespace Web_Ban_Laptop.Controllers
                 var user = Session["User"] as tblNguoiDung;
                 int userId = user.IDND;
 
-                // a. Kiểm tra xem đã mua sản phẩm này chưa? 
-                // (Join bảng DonHang và ChiTietDH)
+                // [QUAN TRỌNG] Thêm điều kiện && dh.TrangThaiDH == "Hoàn thành"
                 bool hasBought = (from dh in db.tblDonHangs
                                   join ct in db.tblChiTietDHs on dh.MaDH equals ct.MaDH
-                                  where dh.IDND == userId && ct.IDSP == id
+                                  where dh.IDND == userId
+                                     && ct.IDSP == id
+                                     && dh.TrangThaiDH == "Hoàn thành" // <--- Bổ sung dòng này
                                   select dh).Any();
 
-                // b. Kiểm tra xem đã đánh giá sản phẩm này chưa? (Tránh spam 1 người đánh giá nhiều lần)
                 bool hasReviewed = db.tblDanhGias.Any(dg => dg.IDND == userId && dg.IDSP == id);
 
-                if (!hasBought)
-                {
-                    reviewMessage = "Bạn cần mua sản phẩm này để viết đánh giá.";
-                }
-                else if (hasReviewed)
-                {
-                    reviewMessage = "Bạn đã đánh giá sản phẩm này rồi.";
-                }
-                else
-                {
-                    canReview = true; // Đủ điều kiện: Đã mua + Chưa đánh giá
-                }
+                if (!hasBought) reviewMessage = "Bạn cần mua và nhận hàng thành công để viết đánh giá.";
+                else if (hasReviewed) reviewMessage = "Bạn đã đánh giá sản phẩm này rồi.";
+                else canReview = true;
             }
             else
             {
@@ -299,7 +290,16 @@ namespace Web_Ban_Laptop.Controllers
 
             ViewBag.CanReview = canReview;
             ViewBag.ReviewMessage = reviewMessage;
-            
+
+            // 4. Lấy sản phẩm liên quan theo THƯƠNG HIỆU (Code của bạn đã đúng)
+            var relatedProducts = db.tblSanPhams
+                .Where(p => p.MaTH == sp.MaTH && p.IDSP != id && p.SoLuongTonKho > 0) // Lọc theo MaTH
+                .OrderBy(x => Guid.NewGuid())
+                .Take(3)
+                .ToList();
+
+            ViewBag.RelatedProducts = relatedProducts;
+
             return View(sp);
         }
 

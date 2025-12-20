@@ -12,5 +12,6 @@ namespace Web_Ban_Laptop.Models
         public string AnhDaiDienSP { get; set; }
         public decimal Gia { get; set; }
         public int SoLuong { get; set; }
+        public int SoLuongTonKho { get; set; }
     }
 }

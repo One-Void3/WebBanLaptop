@@ -1400,5 +1400,109 @@ namespace Web_Ban_Laptop.Controllers
         }
 
         // ================== Kết thúc QUẢN LÝ LIÊN HỆ ==================
+        //tim san pham theo ten
+
+        public ActionResult TimSanPhamTheoTen(string ten)
+        {
+            // Kiểm tra đăng nhập
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+            // Tìm sản phẩm theo tên (chứa từ khóa, không phân biệt hoa thường)
+            var products = db.tblSanPhams
+                             .Include("tblThuongHieu")
+                             .Where(x => x.TenSP.ToLower().Contains(ten.ToLower()))
+                             .OrderByDescending(x => x.IDSP)
+                             .ToList();
+            return View("TrangSanPham", products);
+        }
+
+
+        //tim san pham theo trang thai 
+
+        public ActionResult TimSanPhamTheoTrangThai(int trangThai)
+        {
+            // Kiểm tra đăng nhập
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+            List<tblSanPham> products;
+            if (trangThai == 1)
+            {
+                // Sản phẩm còn hàng (SoLuongTonKho > 0)
+                products = db.tblSanPhams
+                             .Include("tblThuongHieu")
+                             .Where(x => x.SoLuongTonKho > 0)
+                             .OrderByDescending(x => x.IDSP)
+                             .ToList();
+            }
+            else
+            {
+                // Sản phẩm hết hàng (SoLuongTonKho = 0)
+                products = db.tblSanPhams
+                             .Include("tblThuongHieu")
+                             .Where(x => x.SoLuongTonKho == 0)
+                             .OrderByDescending(x => x.IDSP)
+                             .ToList();
+            }
+
+            return View("TrangSanPham", products);
+        }
+
+
+
+        //tim don hang ten hoac sdt khach hang
+
+        public ActionResult TimDonHang(string keyword)
+        {
+            // CHỐT CHẶN BẢO MẬT
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+            // Tìm đơn hàng theo tên hoặc số điện thoại khách hàng (chứa từ khóa, không phân biệt hoa thường)
+            var donHangs = db.tblDonHangs
+                             .Where(dh => dh.TenNguoiNhan.ToLower().Contains(keyword.ToLower()) ||
+                                          dh.SDTNguoiNhan.Contains(keyword))
+                             .OrderByDescending(dh => dh.NgayDH)
+                             .ToList();
+
+            return View("TrangDonHang", donHangs);
+        }
+
+
+
+        //tim down hang theo trang thai
+        public ActionResult TimDonHangTheoTrangThai(string trangThai)
+        {
+            // CHỐT CHẶN BẢO MẬT
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+            // Tìm đơn hàng theo trạng thái
+            var donHangs = db.tblDonHangs
+                             .Where(dh => dh.TrangThaiDH == trangThai)
+                             .OrderByDescending(dh => dh.NgayDH)
+                             .ToList();
+
+            return View("TrangDonHang", donHangs);
+        }
+
+
+
+        //tim kiem lien he theo sdt hoac email
+        public ActionResult TimLienHe(string keyword)
+        {
+            // CHỐT CHẶN BẢO MẬT
+            if (Session["AdminUser"] == null) return RedirectToAction("Login", "Admin");
+
+            var donHangs = db.tblLienHes
+                             .Where(dh => dh.EmailNgLH.ToLower().Contains(keyword.ToLower()) ||
+                                          dh.SDTNgLH.Contains(keyword))
+                             .OrderByDescending(dh => dh.NgayLH)
+                             .ToList();
+
+            return View("TrangLienHe", donHangs);
+        }
+
+
+
+
+
+
+
+
+
     }
 }

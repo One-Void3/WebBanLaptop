@@ -194,7 +194,9 @@
                     <div class="product-list mb-3 pe-2" style="max-height: 300px; overflow-y: auto;">
                         @foreach (var item in cart)
                         {
-                            <div class="d-flex align-items-center mb-3">
+                            <div class="d-flex align-items-center mb-3 cart-item-check"
+                                 data-name="@item.TenSP"
+                                 data-stock="@item.SoLuongTonKho">
                                 <div class="me-3">
                                     <img src="@Url.Content("~/Content/AnhDaiDien/" + (item.AnhDaiDienSP ?? "no-image.jpg"))"
                                          alt="@item.TenSP"
@@ -316,20 +318,58 @@
                 $('#error-email').hide();
                 $(this).removeClass("border-danger");
             });
-            // --- 4. CHẶN SUBMIT FORM NẾU CÓ LỖI ---
+
+            // --- 4. CHẶN SUBMIT FORM NẾU CÓ LỖI HOẶC HẾT HÀNG ---
             $('form').on('submit', function (e) {
                 var phone = $('#SDT').val().trim();
                 var email = $('#EmailInput').val().trim();
                 var hasError = false;
 
-                // Check SĐT (Bắt buộc)
+                // --- A. KIỂM TRA TỒN KHO (PHẦN BẠN ĐANG THIẾU) ---
+                var outOfStockItems = []; // Danh sách tên sp hết hàng
+
+                // Duyệt qua tất cả các sản phẩm để kiểm tra
+                $('.cart-item-check').each(function () {
+                    var name = $(this).data('name');
+                    var stock = parseInt($(this).data('stock')); // Lấy tồn kho từ HTML
+
+                    if (stock <= 0) {
+                        outOfStockItems.push(name);
+                    }
+                });
+
+                // Nếu phát hiện có sản phẩm hết hàng
+                if (outOfStockItems.length > 0) {
+                    e.preventDefault(); // Chặn gửi đơn hàng
+
+                    // Tạo danh sách tên sản phẩm để hiển thị đẹp
+                    var listNameHtml = "<ul style='text-align:left; margin-top:10px; color:#d33'>";
+                    outOfStockItems.forEach(function (item) {
+                        listNameHtml += "<li>" + item + "</li>";
+                    });
+                    listNameHtml += "</ul>";
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Không thể đặt hàng!',
+                        html: 'Các sản phẩm sau đã <b>HẾT HÀNG</b>:<br/>' + listNameHtml + 'Vui lòng quay lại giỏ hàng xóa bỏ sản phẩm hết hàng.',
+                        confirmButtonText: 'Quay lại giỏ hàng',
+                        confirmButtonColor: '#3085d6',
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = '/GioHang/Index';
+                        }
+                    });
+                    return; // Dừng lại, không chạy tiếp các kiểm tra bên dưới
+                }
+
+                // --- B. KIỂM TRA SĐT & EMAIL (CODE CŨ CỦA BẠN) ---
                 if (!isValidPhone(phone)) {
                     $('#error-sdt').text("Vui lòng nhập đúng số điện thoại.").show();
                     $('#SDT').addClass("border-danger");
                     hasError = true;
                 }
 
-                // Check Email (Không bắt buộc, nhưng nếu nhập thì phải đúng)
                 if (email !== "" && !validateEmail(email)) {
                     $('#error-email').text("Email không hợp lệ.").show();
                     $('#EmailInput').addClass("border-danger");
@@ -337,7 +377,7 @@
                 }
 
                 if (hasError) {
-                    e.preventDefault(); // Chặn gửi form
+                    e.preventDefault();
                     Swal.fire({
                         icon: 'error',
                         title: 'Thông tin chưa chuẩn',

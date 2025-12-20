@@ -30,7 +30,16 @@ namespace Web_Ban_Laptop.Controllers
 
                 return RedirectToAction("Login", "Account");
             }
-
+            foreach (var item in cart)
+            {
+                // Tìm sản phẩm trong DB
+                var productInDb = db.tblSanPhams.Find(item.IDSP);
+                if (productInDb != null)
+                {
+                    // Gán số tồn kho thực tế vào item trong giỏ
+                    item.SoLuongTonKho = productInDb.SoLuongTonKho ?? 0;
+                }
+            }
             // 1. Tính toán
             decimal tongTienGoc = cart.Sum(x => x.Gia * x.SoLuong);
             decimal giamGia = 0;

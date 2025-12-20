@@ -227,37 +227,59 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
+        // --- KHAI BÁO HÀM DÙNG CHUNG TOÀN WEBSITE ---
+
+        // 1. Hàm kiểm tra tồn kho và điều hướng hành động
+        function checkStockAndAction(id, stock, actionType) {
+            // Kiểm tra tồn kho
+            if (stock <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hết hàng!',
+                    text: 'Sản phẩm này hiện tại đã hết hàng.',
+                    confirmButtonColor: '#d33'
+                });
+                return; // Dừng lại
+            }
+
+            // Nếu còn hàng
+            if (actionType === 'add') {
+                addToCartAjax(id); // Gọi hàm thêm giỏ hàng
+            }
+            else if (actionType === 'buy') {
+                // Chuyển hướng sang Action AddToCart (Get) để mua ngay
+                window.location.href = '/GioHang/AddToCart/' + id;
+            }
+        }
+
+        // 2. Hàm thêm vào giỏ hàng bằng Ajax (Đảm bảo hàm này cũng nằm ở đây)
         function addToCartAjax(idSP) {
             $.ajax({
-                url: '/GioHang/AddToCartJson', // Gọi đến hàm Controller mới tạo ở Bước 1
+                url: '/GioHang/AddToCartJson',
                 type: 'POST',
                 data: { id: idSP },
                 success: function (res) {
                     if (res.success) {
-                        // 1. Cập nhật số lượng trên icon
-                        $("#cart-count").text(res.count);
-                        $("#cart-count").show(); // Hiện badge nếu nó đang ẩn
+                        // Cập nhật số lượng trên icon giỏ hàng
+                        if ($("#cart-count").length) {
+                            $("#cart-count").text(res.count).show();
+                        }
 
-                        // 2. Hiển thị thông báo đẹp bằng SweetAlert2
                         Swal.fire({
                             icon: 'success',
-                            title: 'Đã thêm vào giỏ!',
-                            text: 'Sản phẩm đã được thêm vào giỏ hàng.',
+                            title: 'Thành công',
+                            text: 'Đã thêm vào giỏ hàng!',
                             showConfirmButton: false,
                             timer: 1500,
-                            position: 'top-end',
-                            toast: true
+                            toast: true,
+                            position: 'top-end'
                         });
                     } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Lỗi',
-                            text: res.msg
-                        });
+                        Swal.fire('Lỗi', res.msg, 'error');
                     }
                 },
                 error: function () {
-                    alert("Lỗi hệ thống, vui lòng thử lại sau.");
+                    Swal.fire('Lỗi', 'Không thể kết nối đến server', 'error');
                 }
             });
         }
