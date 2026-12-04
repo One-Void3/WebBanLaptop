@@ -4,7 +4,6 @@ go
 
 INSERT INTO dbo.tblNguoiDung (HoTen, GioiTinh, SDT, Email, MatKhau, NgaySinh, DiaChi, VaiTro)
 VALUES 
-(N'Nguyễn Văn A', N'Nam', '0901234567', 'laptopstore037@gmail.com', 'laptopstore123', '1990-01-01', N'Hà Nội', N'Admin'),
 (N'Trần Thị B', N'Nữ', '0912345678', 'user1@gmail.com', 'user123', '1995-02-15', N'Hồ Chí Minh', N'KhachHang'),
 (N'Lê Văn C', N'Nam', '0923456789', 'user2@gmail.com', 'user123', '1992-03-20', N'Đà Nẵng', N'KhachHang'),
 (N'Phạm Thị D', N'Nữ', '0934567890', 'user3@gmail.com', 'user123', '1998-04-10', N'Cần Thơ', N'KhachHang'),
